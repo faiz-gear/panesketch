@@ -1,6 +1,12 @@
 # PaneSketch v1.0 execution plan
 
-## Verification checkpoint · 2026-12-29 04:12 UTC
+## Latest verification checkpoint · 2026-12-30 02:50 UTC
+
+Current source-tree fingerprint is 609225e17541825d2f169de88e6a95e9f5df79d65c35a665e52b318205dce7ed on commit 201d188. The authoritative current run is artifacts/20261230T023705.151304Z-verify/summary.json. It contains 18 PASS, 2 BLOCKED, 3 NOT_RUN, and 0 FAIL checks. make verify exits nonzero because the real-environment and formal-release contracts remain blocked or not run. The acceptance index validates, with local_engineering=PASS, real_environment=BLOCKED, and formal_release=BLOCKED.
+
+V03 coverage is Domain 97.68%, Application 91.88%, and all first-party production code 83.23%. Seeded property, mutation, and Thread Sanitizer checks pass. All 76 offscreen bilingual snapshots and the matching source-controlled baseline pass. The local unsigned app and read-only DMG pass structural validation. E01-E12, native V06 interaction and accessibility, B01-B08 fixed-environment performance, macOS 14 runtime, and formal signing/notarization/install/update checks remain open. M0-M8 are not declared complete.
+
+## Historical execution plan checkpoint · 2026-12-29 04:12 UTC
 
 The current tree fingerprint is `3767fb6d6c0a92aa38ab80cda0758388a93a8bc239440baadc6b334692865e18`. The latest unified evidence is `artifacts/20261229T040748.279551Z-verify/summary.json`. Local static, build, coverage, storage, presentation, CLI, mutation-lock and Thread Sanitizer checks pass. V05 and V07 remain NOT_RUN, V06 remains NOT_RUN after offscreen-only renders, and V09 remains BLOCKED after unsigned app and DMG validation. No milestone is marked complete until its full contract and required real-environment evidence exist.
 
