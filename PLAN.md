@@ -76,3 +76,11 @@ Full v1.0 remains open. The V05 orchestration is not implemented, and no disposa
 ## Follow-up · 2026-12-30 01:24 UTC
 
 A completed full run on commit `040d2a3` passed every local check and returned the expected overall `BLOCKED` because required real and formal evidence is unavailable. A second independent review caught stale baseline capture provenance. The latest preflight now matches every one of the 76 source-controlled PNGs, the evidence pointer names that exact manifest, and post-render invalid-status assertions pass in both locales. Run another full `make verify` on the corrected tree before treating the acceptance index or release manifest as current.
+
+## Final local verification checkpoint · 2026-12-30 01:45 UTC
+
+The latest full run is `artifacts/20261230T012522.223232Z-verify/summary.json` on commit `f0b2c38`, source tree `526129865d036dc92088405372d9ed0a618d0018543a7caa573be177162c504c`. All 17 executable local checks passed, and the acceptance index passed validation. The unified command correctly returns nonzero because its remaining required real/formal facets are unresolved. Completion is local engineering PASS, real environment BLOCKED, formal release BLOCKED.
+
+The invalid-zone snapshot fixture now supplies the rejected draft, asserts its error state after rendering in both locales, and its baseline provenance points to the exact current 76-image capture. Independent code, evidence, architecture and UI/UX reviews are recorded in PROGRESS and run artifacts.
+
+Still open: implement and run real E01-E12 orchestration on a disposable authorized macOS desktop; native V06 task and VoiceOver/accessibility matrix; fixed-machine Release B01-B08; macOS 14; remaining V08 diagnostics and stability; signed/notarized distribution, production update chain, isolated installation/upgrade/uninstall, Gatekeeper and the real demo. Do not treat the local engineering result as completion of M0-M8 or release readiness.
