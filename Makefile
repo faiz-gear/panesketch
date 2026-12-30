@@ -3,13 +3,13 @@ SHELL := /bin/bash
 PYTHON := python3
 SWIFT := swift
 
-.PHONY: bootstrap verification-self-test lint architecture-check test integration-test cli-smoke-test presentation-test mutation-lock-test ui-test snapshot-preflight snapshot-baseline performance-matrix compatibility-matrix e2e benchmark diagnostic-test packaging-config-test verify verify-ci package-local-check release-check build-debug build-release app-bundle dmg
+.PHONY: bootstrap verification-self-test lint architecture-check test integration-test cli-smoke-test presentation-test mutation-lock-test ui-test snapshot-preflight snapshot-baseline performance-matrix compatibility-matrix e2e e2e-host-package benchmark diagnostic-test packaging-config-test verify verify-ci package-local-check release-check build-debug build-release app-bundle dmg
 
 bootstrap:
 	$(PYTHON) scripts/check_runner.py --requirement V01-BOOTSTRAP-PREFLIGHT --name bootstrap -- $(PYTHON) scripts/bootstrap.py
 
 verification-self-test:
-	$(PYTHON) scripts/check_runner.py --requirement V01-VERIFICATION-HARNESS --name verification-harness -- bash -o pipefail -c '$(PYTHON) scripts/test_verification_support.py && $(PYTHON) scripts/test_privacy_source_contract.py && $(PYTHON) scripts/test_compatibility_matrix.py && $(PYTHON) scripts/test_external_release_evidence.py'
+	$(PYTHON) scripts/check_runner.py --requirement V01-VERIFICATION-HARNESS --name verification-harness -- bash -o pipefail -c '$(PYTHON) scripts/test_verification_support.py && $(PYTHON) scripts/test_privacy_source_contract.py && $(PYTHON) scripts/test_compatibility_matrix.py && $(PYTHON) scripts/test_external_release_evidence.py && $(PYTHON) scripts/test_e2e_host_packaging.py'
 
 lint:
 	$(PYTHON) scripts/check_runner.py --requirement V02-STATIC-FOUNDATION --name lint -- $(PYTHON) scripts/lint.py
@@ -52,6 +52,9 @@ compatibility-matrix:
 
 e2e:
 	$(PYTHON) scripts/check_runner.py --requirement V05 --name cross-app-e2e -- $(PYTHON) scripts/e2e.py
+
+e2e-host-package:
+	$(PYTHON) scripts/check_runner.py --requirement V05-TEST-HOST-PACKAGE --name e2e-test-host-package -- $(PYTHON) scripts/package_e2e_host.py
 
 benchmark:
 	$(PYTHON) scripts/check_runner.py --requirement V07 --name performance-benchmark -- $(PYTHON) scripts/benchmark.py

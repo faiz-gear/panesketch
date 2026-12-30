@@ -15,6 +15,7 @@ final class TestHostDelegate: NSObject, NSApplicationDelegate {
         defer: false
       )
       window.title = title
+      window.identifier = NSUserInterfaceItemIdentifier("panesketch-e2e-window-\(index + 1)")
       window.minSize = NSSize(width: 240, height: 160)
       window.contentView = NSView(frame: window.contentRect(forFrameRect: window.frame))
       window.makeKeyAndOrderFront(nil)

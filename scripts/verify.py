@@ -14,6 +14,7 @@ checks = [
     "presentation-test", "cli-smoke-test", "snapshot-preflight", "snapshot-baseline",
     "performance-matrix", "diagnostic-test", "release-check",
 ]
+checks.insert(checks.index("test"), "e2e-host-package")
 checks.insert(checks.index("diagnostic-test"), "mutation-lock-test")
 checks.insert(checks.index("release-check"), "package-local-check")
 if args.ci:
@@ -49,6 +50,7 @@ requirement_check_names = {
     "architecture-check": ("architecture", "V02-ARCHITECTURE-PROBE"),
     "build-debug": ("debug-build", "V02-DEBUG-BUILD"),
     "build-release": ("release-build", "V02-RELEASE-BUILD"),
+    "e2e-host-package": ("e2e-test-host-package", "V05-TEST-HOST-PACKAGE"),
     "test": ("unit-property-coverage", "V03"),
     "integration-test": ("storage-contracts", "V04-I05-LOCAL-STORAGE"),
     "packaging-config-test": ("update-config-preflight", "V04-I08-UPDATE-CONFIG-PREFLIGHT"),

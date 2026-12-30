@@ -32,6 +32,7 @@ REQUIRED_ITEMS = (
 FULL_SUMMARY_TARGETS = {
     "bootstrap", "verification-self-test", "lint", "architecture-check",
     "build-debug", "build-release", "test", "integration-test",
+    "e2e-host-package",
     "packaging-config-test", "presentation-test", "cli-smoke-test",
     "mutation-lock-test", "diagnostic-test", "package-local-check",
     "release-check", "ui-test",
@@ -445,6 +446,7 @@ TARGET_RECORD_NAMES = {
     "architecture-check": {"architecture"},
     "build-debug": {"debug-build"},
     "build-release": {"release-build"},
+    "e2e-host-package": {"e2e-test-host-package"},
     "test": {"unit-property-coverage"},
     "integration-test": {"configuration-lock-process", "storage-contracts"},
     "packaging-config-test": {"update-config-preflight"},
