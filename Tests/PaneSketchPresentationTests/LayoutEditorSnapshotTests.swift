@@ -324,6 +324,7 @@ final class LayoutEditorSnapshotTests: XCTestCase {
       try render(
         invalidSettings, named: "settings-invalid-zone-\(localeName)-light",
         into: snapshotDirectory, size: NSSize(width: 540, height: 960))
+      XCTAssertEqual(model.statusKey, "status.snapZonesInvalidRegion")
     }
     let validZones = model.snapZones
     try FileManager.default.removeItem(at: configurationURL)

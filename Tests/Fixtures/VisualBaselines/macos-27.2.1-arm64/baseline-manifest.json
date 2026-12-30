@@ -3,8 +3,8 @@
   "schema_version": 1,
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "architecture": "arm64",
-  "captured_from_tree": "4c1e146d6f6ab9089181f7cabcb7bdcd0ebdb9c44f400c98609ec85f7e7b3c96",
-  "capture_evidence": "artifacts/20261229T202826.324657Z-ui-snapshot-preflight/snapshot-manifest.json",
+  "captured_from_tree": "aafc34ce788cf9b994158a0e1b8e81a6a900958d4eaed98cc0a753812b01a7db",
+  "capture_evidence": "artifacts/20261230T012004.771820Z-ui-snapshot-preflight/snapshot-manifest.json",
   "comparison": "exact PNG SHA-256 within matching OS and architecture",
   "snapshots": [
     {

@@ -72,3 +72,7 @@ No milestone M0-M8 is marked complete because the contracts require real-environ
 The local engineering facets passed in the last complete run on the prior source tree. A reviewed P2 snapshot-fixture defect has now been corrected and the two invalid-zone baseline images replaced with prior/proposed evidence preserved. `make lint` and a fresh offscreen UI snapshot preflight pass on the corrected source. The baseline manifest update requires a new full verification and acceptance-index refresh.
 
 Full v1.0 remains open. The V05 orchestration is not implemented, and no disposable authorized desktop is available. Native UI/VoiceOver, fixed Release performance, minimum-OS compatibility and formal signing/notarization/install tests remain unverified or blocked. No desktop app has been launched from this continuation.
+
+## Follow-up · 2026-12-30 01:24 UTC
+
+A completed full run on commit `040d2a3` passed every local check and returned the expected overall `BLOCKED` because required real and formal evidence is unavailable. A second independent review caught stale baseline capture provenance. The latest preflight now matches every one of the 76 source-controlled PNGs, the evidence pointer names that exact manifest, and post-render invalid-status assertions pass in both locales. Run another full `make verify` on the corrected tree before treating the acceptance index or release manifest as current.
