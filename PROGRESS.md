@@ -356,3 +356,9 @@ The V05 local Harness implementation/wiring remains explicitly SKIPPED_BY_USER i
 The intended public GitHub repository is faiz-gear/panesketch; the README and RC notes use its stable v1.0.0-rc.1 asset URLs. Publication remains pending until the first push and GitHub Release are verified. Release assets are the self-signed DMG, arm64 app ZIP, public certificate, and SHA-256 checksums under artifacts/release/.
 
 The Cursor create-verification-skill and maintain-verification-skill integrations are included under .cursor/skills/. No application-level source change occurred after the recorded full verification. PaneSketch 1.0.0 remains a release candidate and is not claimed to satisfy every v1.0 acceptance gate.
+
+## 2026-12-30 15:36 UTC · public RC verified
+
+The public repository was created at https://github.com/faiz-gear/panesketch. Commit d60f4d2fb5d5c3a418f101db384792739ce50c7d is on main and tagged v1.0.0-rc.1. The public prerelease is https://github.com/faiz-gear/panesketch/releases/tag/v1.0.0-rc.1. Its DMG, arm64 app ZIP, signing certificate, and checksums were downloaded again from GitHub and the three payload hashes passed shasum verification. Each direct asset URL returned HTTP 200. The release remains explicitly prerelease, self-signed, and unnotarized. No source code changed after the recorded verification run. Native E01-E12, native UI/accessibility, and fixed Release performance were not promoted to PASS.
+
+Direct downloads: https://github.com/faiz-gear/panesketch/releases/download/v1.0.0-rc.1/PaneSketch-1.0.0-self-signed-local.dmg and https://github.com/faiz-gear/panesketch/releases/download/v1.0.0-rc.1/PaneSketch-1.0.0-macos-arm64-self-signed.zip. Verify with https://github.com/faiz-gear/panesketch/releases/download/v1.0.0-rc.1/checksums.sha256. The public signing certificate is available beside these assets.

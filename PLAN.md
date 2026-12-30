@@ -153,3 +153,7 @@ The candidate package and all remaining BLOCKED/NOT_RUN requirements are describ
 ## 2026-12-30 15:29 UTC · RC publication checkpoint
 
 The verified local candidate is ready for public prerelease publication, with exact pass, blocked, and not-run evidence retained in PROGRESS.md and docs/acceptance-index.csv. The user waived local V05 harness implementation and wiring only. Do not count it as accepted, and keep real E01-E12, native UI, performance, and formal release criteria visible. The release must remain a self-signed, unnotarized v1.0.0-rc.1, with the published certificate and checksums beside the DMG and arm64 ZIP. The public README download URLs are intended to resolve to the GitHub release assets after publication.
+
+## 2026-12-30 15:36 UTC · publication verified
+
+The v1.0.0-rc.1 prerelease is live at https://github.com/faiz-gear/panesketch/releases/tag/v1.0.0-rc.1. All four published assets were fetched from GitHub and the DMG, app ZIP, and certificate matched the released SHA-256 manifest. The RC is not a completed v1.0 release. Remaining desktop acceptance and notarized/trusted distribution requirements remain visible in the acceptance index.
