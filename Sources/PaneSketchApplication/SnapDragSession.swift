@@ -99,6 +99,7 @@ public actor SnapDragSessionCoordinator {
   private let windows: any WindowAccessPort
   private let displays: any DisplayTopologyPort
   private let pointerEvents: (any GlobalPointerEventPort)?
+  private let clock: any MonotonicClockPort
   private var customSnapZones: [SnapZoneDefinition] = []
   private var session: Session?
   private var beginIntent: BeginIntent?
@@ -109,9 +110,11 @@ public actor SnapDragSessionCoordinator {
   private var pendingSourceCaptureOperations = 0
 
   public init(
+    clock: any MonotonicClockPort,
     windows: any WindowAccessPort, displays: any DisplayTopologyPort,
     pointerEvents: (any GlobalPointerEventPort)? = nil
   ) {
+    self.clock = clock
     self.windows = windows
     self.displays = displays
     self.pointerEvents = pointerEvents
@@ -253,6 +256,7 @@ public actor SnapDragSessionCoordinator {
     if pendingSourceCaptureOperations == 0 {
       pendingSourceCaptureOperations += 1
       let windows = self.windows
+      let clock = self.clock
       sourceHitTest = Task { [weak self] in
         let result: WindowHitTestResult?
         if Task.isCancelled {
@@ -263,7 +267,7 @@ public actor SnapDragSessionCoordinator {
         }
         let capture = SourceHitTest(
           result: Task.isCancelled ? nil : result,
-          completedAt: ProcessInfo.processInfo.systemUptime)
+          completedAt: clock.now)
         await self?.sourceCaptureCompleted()
         return capture
       }

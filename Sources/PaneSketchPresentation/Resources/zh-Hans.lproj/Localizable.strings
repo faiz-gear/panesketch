@@ -106,7 +106,7 @@
 "snap.selector.displayArrangement" = "显示器排列";
 "snap.selector.selectedDisplay" = "目标显示器：%@";
 "snap.selector.noSelection" = "尚未选择区域";
-"snap.selector.instruction" = "悬停可预览位置。点击地图或区域按钮即可移动一次。也可使用方向键、回车和 Esc。";
+"snap.selector.instruction" = "悬停可预览位置。选择区域后，选择“移动窗口”以应用一次。使用方向键选择、回车确认或 Esc 取消。";
 "snap.selector.confirm" = "移动窗口";
 "snap.selector.cancel" = "取消";
 "snap.drag.title" = "吸附预览";
@@ -272,6 +272,7 @@
 "status.layoutImported" = "布局已导入并选中";
 "status.layoutImportError" = "无法导入此布局文件";
 "status.layoutImportFileError" = "请选择普通 JSON 布局文件";
+"status.layoutImportCancelled" = "已取消导入布局";
 "status.layoutImportTooLarge" = "布局文件不能超过 1 MiB";
 "status.layoutImportTooDeep" = "布局文件嵌套层级过深";
 "status.layoutImportMalformed" = "布局文件不是有效 JSON";

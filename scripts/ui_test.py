@@ -12,6 +12,7 @@ import sys
 from acceptance_index import _png_dimensions, _png_is_valid
 from criterion_report import write_criterion_results
 from snapshot_contract import expected_snapshot_names
+from ui_report import write_native_ui_not_run_report
 from verification_support import tree_fingerprint
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -136,6 +137,11 @@ if "--snapshots-only" in sys.argv[1:]:
         "PASS: offscreen snapshot files and content manifest are complete. Native tasks, "
         "source-controlled baseline comparison and VoiceOver remain separate checks.")
     raise SystemExit(0)
+try:
+    not_run_report_path = write_native_ui_not_run_report(evidence_directory)
+except OSError as error:
+    print(f"FAIL: unable to write structured native UI status: {error}")
+    raise SystemExit(1)
 print(
     "NOT_RUN: native task automation, source-controlled baseline comparison, VoiceOver "
     "and accessibility setting matrix are still not exercised.")

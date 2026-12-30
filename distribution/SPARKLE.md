@@ -21,7 +21,7 @@ The package embeds the complete signed `Sparkle.framework`, including its versio
 
 Any future local update-chain test must use a separate bundle identifier, HTTPS test feed, test-only EdDSA key, test archive and isolated signing identity. Keep the test private key outside source control and keep production feed/key material out of CI pull-request jobs, ordinary tests and screenshots. Test evidence must cover valid signatures, wrong keys, changed signed metadata, a modified archive and bundle-identifier mismatch. A test key cannot be used by the production bundle.
 
-Production Developer ID signing, notarization, Gatekeeper, clean upgrade, uninstall and production-key update validation remain separate V09 checks. The local unsigned package proves only its local bundle and DMG structure.
+Production Developer ID signing, notarization, Gatekeeper, clean upgrade, uninstall and production-key update validation remain separate V09 checks. The locally self-signed package proves only its local bundle and DMG structure.
 
 ## Dependency pin
 

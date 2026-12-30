@@ -94,7 +94,7 @@ SCENARIOS: dict[str, dict[str, Any]] = {
 COMPATIBILITY_MATRIX: dict[str, Any] = {
     "schema_version": 1,
     "scope": "matrix metadata only; this file is not runtime evidence",
-    "minimum_supported_macos_major": 14,
+    "minimum_supported_macos_major": 15,
     "required_dimensions": [
         "macos_version_and_build",
         "cpu_architecture",
@@ -107,7 +107,7 @@ COMPATIBILITY_MATRIX: dict[str, Any] = {
         {
             "id": "minimum-supported",
             "platform": "macOS",
-            "major_version": 14,
+            "major_version": 15,
             "version_source": "fixed-product-contract",
             "runtime_evidence_required": True,
         },
@@ -192,8 +192,8 @@ def validate_scenario_definitions(scenarios: dict[str, dict[str, Any]] = SCENARI
 def validate_compatibility_metadata(matrix: dict[str, Any] = COMPATIBILITY_MATRIX) -> None:
     if not isinstance(matrix, dict) or type(matrix.get("schema_version")) is not int or matrix.get("schema_version") != 1:
         raise HarnessContractError("compatibility matrix schema version must be 1")
-    if type(matrix.get("minimum_supported_macos_major")) is not int or matrix.get("minimum_supported_macos_major") != 14:
-        raise HarnessContractError("compatibility matrix must include the macOS 14 minimum target")
+    if type(matrix.get("minimum_supported_macos_major")) is not int or matrix.get("minimum_supported_macos_major") != 15:
+        raise HarnessContractError("compatibility matrix must include the macOS 15 minimum target")
     dimensions = matrix.get("required_dimensions")
     expected_dimensions = set(COMPATIBILITY_MATRIX["required_dimensions"])
     if (not isinstance(dimensions, list)
@@ -213,9 +213,9 @@ def validate_compatibility_metadata(matrix: dict[str, Any] = COMPATIBILITY_MATRI
     if set(by_id) != {"minimum-supported", "current-stable"}:
         raise HarnessContractError("compatibility matrix target identifiers are invalid")
     minimum = by_id["minimum-supported"]
-    if (minimum.get("platform") != "macOS" or minimum.get("major_version") != 14
+    if (minimum.get("platform") != "macOS" or minimum.get("major_version") != 15
             or minimum.get("runtime_evidence_required") is not True):
-        raise HarnessContractError("minimum target must require runtime evidence on macOS 14")
+        raise HarnessContractError("minimum target must require runtime evidence on macOS 15")
     stable = by_id["current-stable"]
     if (stable.get("platform") != "macOS" or stable.get("major_version") is not None
             or stable.get("version_source") != "resolve-and-record-during-real-run"
@@ -553,7 +553,7 @@ def harness_self_test() -> dict[str, Any]:
             "nearest-rank P50/P95, maximum, errors, and timeouts",
             "failure and timeout values remain in statistics",
             "fixed-environment context, Release/debugger constraints, and replay seed schema",
-            "macOS 14 and current-stable matrix metadata",
+            "macOS 15 and current-stable matrix metadata",
         ],
         "measurements": {"status": "NOT_RUN", "reason": "Self-test fixtures are not Release samples."},
         "runtime_compatibility": {"status": "NOT_RUN", "reason": "Metadata validation does not build or run PaneSketch on a target OS."},

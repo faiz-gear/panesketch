@@ -6,9 +6,18 @@ public struct SafeLayoutTransferFileReader: LayoutTransferFilePort {
   public init() {}
 
   public func readRegularFile(at url: URL, maximumBytes: Int) async throws -> Data {
-    try await Task.detached(priority: .userInitiated) {
+    let didStartAccessing = url.startAccessingSecurityScopedResource()
+    defer {
+      if didStartAccessing { url.stopAccessingSecurityScopedResource() }
+    }
+    let readTask = Task.detached(priority: .userInitiated) {
       try Self.readRegularFile(at: url, maximumBytes: maximumBytes)
-    }.value
+    }
+    return try await withTaskCancellationHandler {
+      try await readTask.value
+    } onCancel: {
+      readTask.cancel()
+    }
   }
 
   private static func readRegularFile(at url: URL, maximumBytes: Int) throws -> Data {
@@ -36,6 +45,7 @@ public struct SafeLayoutTransferFileReader: LayoutTransferFilePort {
     var data = Data()
     var buffer = [UInt8](repeating: 0, count: 64 * 1_024)
     while data.count <= maximumBytes {
+      try Task.checkCancellation()
       let requested = min(buffer.count, maximumBytes + 1 - data.count)
       let count = buffer.withUnsafeMutableBytes { bytes in
         guard let baseAddress = bytes.baseAddress else { return 0 }

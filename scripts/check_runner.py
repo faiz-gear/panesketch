@@ -60,6 +60,7 @@ def _bind_scenario_evidence(report: dict, out_dir: pathlib.Path, tree_before: st
         record = {
             "record_type": "scenario-contract-evidence", "scenario_id": scenario_id,
             "status": scenario.get("status"), "source_evidence": source_evidence,
+            "reason_code": scenario.get("reason_code"),
             "environment": scenario.get("environment"),
             "observations": scenario.get("observations"),
             "metrics": scenario.get("metrics"),
@@ -120,7 +121,7 @@ def main() -> int:
     contract_report = None
     report_path = out_dir / "contract-report.json"
     expected_type = _expected_report_type(args.name)
-    if expected_type is not None and status == "PASS" and not report_path.exists():
+    if expected_type is not None and not report_path.exists():
         status = "FAIL"
         output += f"\nMissing required structured {expected_type} contract report.\n"
     if report_path.exists():

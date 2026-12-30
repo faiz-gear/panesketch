@@ -37,7 +37,7 @@ def info_dictionary() -> dict[str, object]:
         "CFBundleSignature": "PSWH",
         "CFBundleSupportedPlatforms": ["MacOSX"],
         "CFBundleVersion": VERSION,
-        "LSMinimumSystemVersion": "14.0",
+        "LSMinimumSystemVersion": "15.0",
         "NSHighResolutionCapable": True,
         "NSPrincipalClass": "NSApplication",
     }
@@ -231,7 +231,7 @@ def package_test_host() -> pathlib.Path:
             "app_relative_path": (run_directory / app_path.name).relative_to(ROOT).as_posix(),
             "app_bundle_sha256": path_tree_digest(app_path),
             "executable_sha256": sha256_file(app_executable),
-            "minimum_system_version": "14.0",
+            "minimum_system_version": "15.0",
             "signature_identifier": identifier_line.removeprefix("Identifier="),
             "signature_flags": flags_line.strip(),
             "build_environment": {

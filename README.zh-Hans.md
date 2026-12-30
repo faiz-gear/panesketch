@@ -1,45 +1,128 @@
 # PaneSketch
 
-**Draw your layout. Restore it in a keystroke.**
+**绘制布局，用一个快捷键恢复。**
 
-PaneSketch 是面向开发者和多窗口用户的 macOS 本地布局编辑器与工作区原型。项目目标为 macOS 14 或更新版本，使用 Swift 6、SwiftUI、AppKit 和公开辅助功能 API，采用 MIT 许可证。
+PaneSketch 是面向多窗口工作流的本地优先 macOS 窗口布局编辑器。它把保存的窗口安排转换为可审查的操作计划，先预览影响，再确认目标，逐个移动窗口，读回结果，并保留受保护的撤销路径。
 
-当前代码可构建菜单栏应用、命令行程序和受控窗口测试宿主。布局几何、窗口匹配、预览计划、读回校验、受保护撤销、版本化本地存储、纯布局 JSON 导入导出、安全 URL 预览入口，以及英文和简体中文资源均有自动化测试。部分 v1.0 合同功能和所有真实桌面发布门槛尚未完成。本仓库目前不能称为已完整验证的 v1.0 正式版。
+![PaneSketch 布局编辑器](Tests/Fixtures/VisualBaselines/macos-27.2.1-arm64/editor-zh-Hans-light.png)
 
-应用批量计划前，编辑器会要求单独确认，确认状态绑定到当前计划。替换或作废计划会清除确认状态。这是明确的用户确认步骤，不代表系统能证明用户已阅读每条影响记录。
+项目使用 Swift 6、SwiftUI、AppKit 和公开辅助功能 API。仓库包含桌面应用、CLI 辅助程序和受控窗口测试宿主。布局保存在本机，不需要账号，也没有遥测服务。
 
-## 构建与检查
+## 快速开始
 
-本地检查包括 make bootstrap、make lint、make architecture-check、make build-debug、make build-release、make test、make integration-test、make presentation-test 和 make cli-smoke-test。日志与 JSON 结果写入 artifacts/<run-id>/。make verify 会在任何必需结果失败、受阻或尚未运行时返回非零状态。完整合同位于 docs/brief/，证据链接见 docs/acceptance-index.csv。
+### 下载最新版本
 
-本地 PaneSketch 1.0.0 候选版本可通过 make app-bundle 和 make dmg 打包到 artifacts/release/。这些软件包尚未签名、公证，也没有通过 Gatekeeper、干净安装或升级验证。
+- [下载 PaneSketch 1.0.0 RC 1](https://github.com/faiz-gear/panesketch/releases/download/v1.0.0-rc.1/PaneSketch-1.0.0-self-signed-local.dmg)
+- [浏览全部 Release](https://github.com/faiz-gear/panesketch/releases)
+- [查看发布证据](docs/RELEASE_EVIDENCE.zh-Hans.md)
 
-外部发布证据的输入格式和信任边界见[简体中文说明](docs/RELEASE_EVIDENCE.zh-Hans.md)和[英文说明](docs/RELEASE_EVIDENCE.md)。JSON 结构和哈希无法证明报告中的现实操作确实发生。
+Release 提供 DMG、应用 ZIP、公开签名证书和 SHA-256 校验文件。本候选版本使用免费、本机生成的自签名证书。macOS 默认不信任该证书。它不是 Apple Developer ID 签名，候选包尚未公证。
 
-布局检查器提供原生导入和导出面板，使用只含布局的 JSON。打包应用把 CLI 辅助程序放在 PaneSketch.app/Contents/Helpers/panesketch。开发时可将 PANESKETCH_CONFIG_PATH 指向临时文件，再运行 scripts/panesketch --help 进行隔离命令行测试。包装脚本首次运行会执行 Release 构建。
+### 安装并授予权限
+
+1. 从 Release 页面下载 DMG，将 `PaneSketch.app` 拖到“应用程序”。
+2. 在 Finder 中打开应用。自签名证书默认不受信任，第一次启动可能需要使用 Finder 的“打开”。
+3. 在“系统设置 → 隐私与安全性 → 辅助功能”中启用 PaneSketch。
+4. 选择目标窗口，选择吸附区域，检查预览，然后确认移动。
+5. 先保持应用打开，再尝试保存的布局或工作区。第一次移动可以安全撤销。
+
+如果 macOS 报告软件包无法验证，请先检查下载的校验值和软件包来源。项目不建议全局关闭 Gatekeeper。Release 中的公开证书可用于检查签名身份，但不代表获得 Apple 信任。
+
+### 从源码构建
+
+运行 `make self-signed-dmg` 在本机创建临时签名身份、构建候选包并验证软件包。
+
+
+~~~sh
+git clone https://github.com/faiz-gear/panesketch.git
+cd panesketch
+make bootstrap
+make build-release
+make self-signed-dmg
+~~~
+
+生成的应用和 DMG 位于 `artifacts/release/`。打包前运行本地检查：
+
+~~~sh
+make lint
+make architecture-check
+make test
+make integration-test
+make presentation-test
+make cli-smoke-test
+make verify
+~~~
+
+`make verify` 会保留 `BLOCKED` 和 `NOT_RUN` 状态，不会把缺失的桌面证据转换成通过。
+
+## 功能概览
+
+### 安全的单窗口移动
+
+PaneSketch 会在改变窗口前创建计划。预览会展示预期影响，确认状态绑定到这份计划。执行时会重新验证目标，只移动一个窗口，读回几何结果，并记录受保护撤销所需的信息。如果用户随后手动移动窗口，撤销会保留这次冲突，不会覆盖新操作。
+
+### 吸附动作和自定义区域
+
+内置动作覆盖常用的左右半屏、三分之一和角落。设置中可以按显示器保存自定义区域，使用显示器可用区百分比表示触发矩形和目标矩形。修饰键拖动选择器只显示预览，鼠标松开后才提交。启用键盘监视后可以用键盘选择标准动作。
+
+### 布局编辑器和工作区
+
+编辑器保存命名布局和工作区，支持纯布局 JSON 导入导出，并明确记录显示器和窗口匹配数据。Tiling 与 Hybrid 策略保存在领域模型中，可以对兼容工作区重新排布。导入布局不会自行执行窗口移动。
+
+### CLI 和自动化
+
+打包应用把 `panesketch` 辅助程序放在 `PaneSketch.app/Contents/Helpers/panesketch`。
+
+~~~sh
+PaneSketch.app/Contents/Helpers/panesketch --help
+PaneSketch.app/Contents/Helpers/panesketch config check
+PaneSketch.app/Contents/Helpers/panesketch layouts list
+PaneSketch.app/Contents/Helpers/panesketch layouts export --id <layout-id> --output layout.json
+PaneSketch.app/Contents/Helpers/panesketch layouts import --input layout.json
+~~~
+
+已注册的 `panesketch://preview/layout/<id>` 和 `panesketch://preview/workspace/<id>` 只打开影响预览，不会直接应用布局。
 
 ## 隐私与权限
 
-窗口发现和几何写入需要辅助功能权限。核心窗口路径不申请屏幕录制权限。布局和工作区保存在本机。没有账号、广告或遥测实现。应用支持 PANESKETCH_CONFIG_PATH 以便隔离开发配置。
+窗口发现和几何写入使用 macOS 辅助功能权限。核心窗口路径不申请屏幕录制权限。布局和工作区保存在本机。项目没有账号、广告或遥测实现。
 
-窗口行为取决于目标应用的辅助功能实现。PaneSketch 会跳过非标准窗口，在身份存在歧义时要求用户选择，重新验证操作计划，独立读取结果几何，并保留撤销冲突以避免覆盖用户之后的手动移动。
+窗口行为取决于目标应用的辅助功能实现。PaneSketch 会跳过非标准窗口，在身份存在歧义时要求选择，重新验证计划，读取结果几何，并保留撤销冲突。
 
-## 吸附手势与自定义区域
+## 项目状态
 
-设置中可以按显示器保存自定义吸附区。每个区域分别设置触发矩形与目标矩形，坐标以显示器可用区域的百分比表示。同一显示器上的重叠触发区会被拒绝。按配置修饰键拖动标题栏时，指针旁的选择器只预览自定义目标，不会在拖动过程中写入窗口。松开鼠标后，它会进入与标准吸附动作相同的单窗计划、读回和撤销路径。明确启用键盘监视后，可以使用方向键选择标准吸附动作。
+仓库当前是持续验证中的工程候选版本。单元、集成、展示、CLI、架构、格式、打包和快照检查都保存在 `artifacts/`。原生桌面证据与夹具测试分开记录。在当前主机上无法观察的条件会在验收索引中保留为 `BLOCKED` 或 `NOT_RUN`。
 
-本地状态机、持久化、命令和模型测试覆盖了这条路径。实际辅助功能授权、不同第三方应用的标题栏分类、指针监视和实体多屏交互仍需在隔离原生 E2E 环境验证。
+当前限制包括：
 
-## 当前限制
+- 跨应用原生辅助功能行为取决于主机和目标应用。
+- App Intents 和 URL 预览发现仍需要打包安装验证。
+- 完整多显示器恢复、VoiceOver 审查、长时间性能采集和生产更新源需要专门证据。
+- 本地 Release 未公证。Sparkle 已通过应用专用端口接入，但候选版本没有生产更新源或更新密钥。
+- 本地验证宿主与用户已有窗口隔离运行。
 
-CLI 支持纯布局 JSON 导入导出，并在配置检查中报告自定义吸附区数量。已注册的 panesketch://preview/layout/<id> 和 panesketch://preview/workspace/<id> 仅打开影响预览，URL 无法直接应用布局。App Intents 已实现并通过测试，可从已保存的布局或工作区打开预览。打包安装后的快捷指令发现和执行仍需通过 V06 原生验证。自定义触发区和指针旁修饰键拖动选择器已在本地实现，真实手势路径尚未验证。Tiling 和 Hybrid 已有本地策略与自动重排实现，但完整模式行为和硬件证据仍未闭合。Sparkle 2.11.0 已经接入应用专用端口。当本地包缺少有效 HTTPS feed 或 EdDSA 公钥时，设置会显示更新不可用。当前本地包没有更新端点或密钥，也没有运行测试更新链。可信多屏恢复和部分自动化合同仍未完成。原生 UI 任务自动化和截图、VoiceOver 与辅助功能设置验证、隔离的 E01–E12 跨应用测试、最低 macOS 版本测试、规定的性能套件，以及签名和公证分发仍待完成。本项目没有使用实时用户桌面作为 E2E 测试环境。
+请查看[验收索引](docs/acceptance-index.csv)了解当前状态和证据路径。
 
-## 开发资料
+## 仓库导航
 
-- 架构：docs/ARCHITECTURE.md
-- 贡献指南：docs/CONTRIBUTING.md
-- 路线图与证据：docs/ROADMAP.md
-- 签名与公证：distribution/SIGNING.md
-- Sparkle 状态：distribution/SPARKLE.md
-- 第三方依赖：docs/DEPENDENCIES.md
-- 产品合同与验证合同：docs/brief/
+- [架构](docs/ARCHITECTURE.md)
+- [贡献指南](docs/CONTRIBUTING.md)
+- [路线图与证据](docs/ROADMAP.md)
+- [发布证据](docs/RELEASE_EVIDENCE.zh-Hans.md)
+- [签名](distribution/SIGNING.md)
+- [Sparkle 状态](distribution/SPARKLE.md)
+- [第三方依赖](docs/DEPENDENCIES.md)
+- [产品与验证合同](docs/brief/)
+
+## 参与贡献
+
+先阅读 docs/brief/ 中的合同，再运行所改层的定向测试。领域决策应独立于 AppKit 和 SwiftUI。为新行为添加证据，无法取得的外部观察结果保持 BLOCKED。详细清单见[贡献指南](docs/CONTRIBUTING.md)。
+
+## 许可证
+
+PaneSketch 使用 [MIT 许可证](LICENSE) 发布。
+
+如果 PaneSketch 对你有帮助，欢迎为仓库点 Star，提交可复现的问题，并附上对应验证运行的输出目录。这会帮助后续版本更安全。
+
+
+PaneSketch 1.0.0 候选版本使用免费、本机生成的自签名证书。macOS 默认不信任该证书。它不是 Apple Developer ID 身份，候选包尚未公证。Gatekeeper、干净安装和升级验证仍未完成。

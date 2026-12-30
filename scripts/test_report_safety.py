@@ -26,6 +26,43 @@ def _expect_contract_error(path: pathlib.Path, payload: dict) -> None:
     raise AssertionError("malformed contract report was accepted")
 
 
+def _run_contract_status_mismatch(
+    root: pathlib.Path, name: str, exit_code: int, report: dict | None,
+) -> dict:
+    artifacts = root / "artifacts"
+    report_json = json.dumps(report)
+    child = (
+        "import json,os,pathlib,sys; "
+        "out=pathlib.Path(os.environ['PANESKETCH_EVIDENCE_DIR']); "
+        "report=json.loads(sys.argv[1]); "
+        "[(out / evidence).parent.mkdir(parents=True,exist_ok=True) "
+        "for scenario in (report or {}).get('scenario_results',{}).values() "
+        "for evidence in scenario.get('evidence',[])]; "
+        "[(out / evidence).write_text('{}') "
+        "for scenario in (report or {}).get('scenario_results',{}).values() "
+        "for evidence in scenario.get('evidence',[])]; "
+        "((out/'contract-report.json').write_text(json.dumps(report)) "
+        "if report is not None else None); "
+        "raise SystemExit(int(sys.argv[2]))"
+    )
+    argv = [
+        "check_runner.py", "--requirement", f"TEST-CONTRACT-STATUS-{name.upper()}",
+        "--name", "cross-app-e2e", "--", sys.executable, "-c", child,
+        report_json, str(exit_code),
+    ]
+    captured = io.StringIO()
+    with (
+        patch.object(check_runner, "ROOT", root),
+        patch.object(check_runner, "ARTIFACTS", artifacts),
+        patch.object(sys, "argv", argv),
+        contextlib.redirect_stdout(captured),
+    ):
+        result = check_runner.main()
+    assert result == 1, captured.getvalue()
+    result_path = next(artifacts.rglob("result.json"))
+    return json.loads(result_path.read_text(encoding="utf-8"))
+
+
 def main() -> None:
     diagnostics = check_runner.redact(
         "/workspace/lyle/project/Sources/Window.swift:27: error: expected } after declaration"
@@ -67,6 +104,45 @@ def main() -> None:
         assert missing_result["status"] == "FAIL"
         assert "Missing required structured e2e contract report" in (
             next(missing_report_artifacts.rglob("output.log")).read_text())
+        blocked_report = {
+            "schema_version": 1,
+            "report_type": "e2e",
+            "status": "BLOCKED",
+            "scenario_results": {
+                "E01": {"scenario_id": "E01", "status": "BLOCKED"},
+            },
+        }
+        for exit_code, report, label in (
+            (0, blocked_report, "pass-exit-blocked-report"),
+            (10, None, "blocked-exit-missing-report"),
+            (11, blocked_report, "not-run-exit-blocked-report"),
+        ):
+            mismatch = _run_contract_status_mismatch(
+                root / label, label, exit_code, report,
+            )
+            assert mismatch["status"] == "FAIL", (label, mismatch)
+
+        passing_scenarios = {
+            f"E{number:02}": {
+                "scenario_id": f"E{number:02}",
+                "status": "PASS",
+                "evidence": [f"scenario-{number:02}.json"],
+                "environment": {"machine": "controlled-test-fixture"},
+                "observations": {"fixture": "report status mismatch test"},
+            }
+            for number in range(1, 13)
+        }
+        passing_report = {
+            "schema_version": 1,
+            "report_type": "e2e",
+            "status": "PASS",
+            "scenario_results": passing_scenarios,
+        }
+        mismatch = _run_contract_status_mismatch(
+            root / "blocked-exit-pass-report", "blocked-exit-pass-report",
+            10, passing_report,
+        )
+        assert mismatch["status"] == "FAIL"
         report = {
             "report_type": "e2e",
             "scenario_results": {

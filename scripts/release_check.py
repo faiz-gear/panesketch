@@ -75,12 +75,19 @@ material_validation_path.write_text(json.dumps({
 }, indent=2) + "\n", encoding="utf-8")
 print("Checking the local App and DMG candidate...")
 app = ROOT / "artifacts/release/PaneSketch.app"
-dmg = ROOT / f"artifacts/release/PaneSketch-{version}-unsigned-local.dmg"
 manifest_path = ROOT / "artifacts/release/build-manifest.json"
+signing_mode = os.environ.get("PANESKETCH_SIGN_MODE", "unsigned").strip().lower()
+suffix = {"adhoc": "adhoc-local", "self-signed": "self-signed-local"}.get(signing_mode, "unsigned-local")
+dmg = ROOT / f"artifacts/release/PaneSketch-{version}-{suffix}.dmg"
 reusable_package = False
 try:
     existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     existing_artifacts = existing_manifest.get("artifacts") if isinstance(existing_manifest, dict) else None
+    signing_mode = os.environ.get(
+        "PANESKETCH_SIGN_MODE", existing_manifest.get("signing", {}).get("mode", "unsigned"),
+    ).strip().lower()
+    suffix = {"adhoc": "adhoc-local", "self-signed": "self-signed-local"}.get(signing_mode, "unsigned-local")
+    dmg = ROOT / f"artifacts/release/PaneSketch-{version}-{suffix}.dmg"
     executable = app / "Contents/MacOS/PaneSketch"
     reusable_package = (
         isinstance(existing_artifacts, dict)
@@ -99,14 +106,22 @@ if reusable_package:
     print("Reusing the current source-bound local candidate and validating its DMG.")
 else:
     print("Rebuilding the local candidate because no matching verified package is available.")
-    result = subprocess.run(["make", "dmg"], cwd=ROOT)
+    package_target = "self-signed-dmg" if signing_mode == "self-signed" else "dmg"
+    result = subprocess.run(["make", package_target], cwd=ROOT)
     if result.returncode:
         print(f"FAIL: make dmg returned {result.returncode}")
         raise SystemExit(result.returncode)
+    manifest_after_rebuild = json.loads(manifest_path.read_text(encoding="utf-8"))
+    signing_mode = manifest_after_rebuild.get("signing", {}).get("mode", "unsigned")
+    suffix = {"adhoc": "adhoc-local", "self-signed": "self-signed-local"}.get(signing_mode, "unsigned-local")
+    dmg = ROOT / f"artifacts/release/PaneSketch-{version}-{suffix}.dmg"
 if not app.is_dir() or not (app / "Contents/Info.plist").is_file() or not dmg.is_file():
     print("FAIL: local app bundle or DMG is incomplete")
     raise SystemExit(1)
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+signing_mode = manifest.get("signing", {}).get("mode", "unsigned")
+suffix = {"adhoc": "adhoc-local", "self-signed": "self-signed-local"}.get(signing_mode, "unsigned-local")
+dmg = ROOT / f"artifacts/release/PaneSketch-{version}-{suffix}.dmg"
 if manifest_shape_errors := validate_packaged_json_shapes(
     manifest, {"actions": {}, "autoShortcuts": []}
 ):
@@ -128,9 +143,23 @@ if artifacts.get("app_executable_sha256") != executable_sha256:
     print("FAIL: App executable SHA-256 does not match its manifest")
     raise SystemExit(1)
 checksum_lines = (ROOT / "artifacts/release/checksums.sha256").read_text(encoding="utf-8").splitlines()
-expected_checksum_line = f"{sha256_file(dmg)}  {dmg.name}"
-if checksum_lines != [expected_checksum_line]:
-    print("FAIL: checksums.sha256 does not match the packaged DMG")
+expected_assets = {dmg.name: sha256_file(dmg)}
+for name_key, digest_key in (("app_archive_name", "app_archive_sha256"),
+                             ("signing_certificate_name", "signing_certificate_sha256")):
+    name = artifacts.get(name_key)
+    digest = artifacts.get(digest_key)
+    if name is not None or digest is not None:
+        if not isinstance(name, str) or not isinstance(digest, str):
+            print(f"FAIL: release asset metadata is incomplete for {name_key}")
+            raise SystemExit(1)
+        asset = ROOT / "artifacts/release" / name
+        if not asset.is_file() or sha256_file(asset) != digest:
+            print(f"FAIL: release asset hash does not match its manifest: {name}")
+            raise SystemExit(1)
+        expected_assets[name] = digest
+expected_checksum_lines = [f"{expected_assets[name]}  {name}" for name in sorted(expected_assets)]
+if checksum_lines != expected_checksum_lines:
+    print("FAIL: checksums.sha256 does not match the packaged release assets")
     raise SystemExit(1)
 disk_image = validate_dmg(dmg, app_sha256)
 if artifacts.get("dmg_sha256") != disk_image["dmg_sha256"]:
@@ -143,7 +172,7 @@ if artifacts.get("dmg_format") != disk_image["dmg_format"] or disk_image["dmg_fo
     print("FAIL: DMG format does not match the manifest")
     raise SystemExit(1)
 info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-if info.get("LSMinimumSystemVersion") != "14.0" or "panesketch" not in str(
+if info.get("LSMinimumSystemVersion") != "15.0" or "panesketch" not in str(
     info.get("CFBundleURLTypes", [])
 ):
     print("FAIL: packaged app metadata does not declare the expected platform and URL scheme")
@@ -162,6 +191,35 @@ if (validate_packaged_json_shapes(manifest, actions_data)
     raise SystemExit(1)
 if not artifacts.get("dmg_contents_verified"):
     print("FAIL: manifest does not record DMG content verification")
+    raise SystemExit(1)
+if signing_mode in {"adhoc", "self-signed"}:
+    signature = subprocess.run(
+        ["codesign", "--verify", "--strict", "--deep", str(app)], cwd=ROOT,
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
+    )
+    if signature.returncode != 0 or manifest.get("signed") is not True:
+        print(f"FAIL: local {signing_mode} signature verification failed")
+        raise SystemExit(1)
+    if signing_mode == "self-signed":
+        signing = manifest.get("signing", {})
+        certificate = ROOT / "artifacts/release/PaneSketch-Local-Signing-Certificate.pem"
+        if not certificate.is_file() or sha256_file(certificate) != signing.get("certificate_sha256"):
+            print("FAIL: local self-signed public certificate does not match its build manifest")
+            raise SystemExit(1)
+        fingerprint_text = subprocess.check_output(
+            ["openssl", "x509", "-in", str(certificate), "-noout", "-fingerprint", "-sha1"],
+            cwd=ROOT, text=True,
+        ).strip()
+        fingerprint = fingerprint_text.rsplit("=", 1)[-1].replace(":", "").upper()
+        details = subprocess.check_output(
+            ["codesign", "--display", "--verbose=4", str(app)],
+            cwd=ROOT, text=True, stderr=subprocess.STDOUT,
+        )
+        if fingerprint != signing.get("identity_sha1") or "Authority=PaneSketch Local Release" not in details:
+            print("FAIL: App signature identity does not match the published self-signed certificate")
+            raise SystemExit(1)
+elif signing_mode != "unsigned":
+    print("FAIL: App uses an unrecognized signing mode")
     raise SystemExit(1)
 sparkle = manifest["sparkle"]
 framework = app / "Contents/Frameworks/Sparkle.framework"

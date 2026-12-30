@@ -27,6 +27,7 @@ struct PaneSketchApp: App {
       windows: accessibility, displays: displays, configuration: configuration,
       mutationLock: configuration)
     let snapDragSession = SnapDragSessionCoordinator(
+      clock: SystemMonotonicClock(),
       windows: accessibility, displays: displays, pointerEvents: pointerEvents)
     _model = StateObject(
       wrappedValue: LayoutEditorModel(

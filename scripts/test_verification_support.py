@@ -43,6 +43,61 @@ from snapshot_baseline import baseline_manifest_status, compare_png_sets
 from performance_matrix import harness_self_test as make_performance_matrix_report
 
 
+def test_v05_local_harness_evidence_contract() -> None:
+    criterion = "e2e-harness-orchestration-control-observation-cleanup-evidence"
+    report_id = FACET_CRITERION_REPORT_IDS[("V05", "local", criterion)]
+    tree = "c" * 64
+    with tempfile.TemporaryDirectory(prefix="panesketch-v05-local-facet-") as temporary:
+        root = pathlib.Path(temporary)
+        run_directory = root / "artifacts" / "e2e-harness-contract"
+        run_directory.mkdir(parents=True)
+
+        def make_check(criterion_status: str, *, include_report: bool = True) -> dict:
+            report_path = run_directory / "criterion-results.json"
+            if include_report:
+                report_path.write_text(json.dumps({
+                    "record_type": "acceptance-criterion-results",
+                    "schema_version": 1,
+                    "source_tree_sha256": tree,
+                    "criteria": {report_id: {
+                        "criterion_id": report_id, "status": criterion_status,
+                    }},
+                }), encoding="utf-8")
+            else:
+                report_path.unlink(missing_ok=True)
+            (run_directory / "e2e-harness-readiness.json").write_text("{}\n", encoding="utf-8")
+            record = {
+                "check": "e2e-harness-contract", "status": "BLOCKED",
+                "tree_identity": tree, "tree_sha256_before": tree,
+                "tree_sha256_after": tree,
+                "artifacts": artifact_manifest(run_directory),
+            }
+            record_path = run_directory / "result.json"
+            record_path.write_text(json.dumps(record), encoding="utf-8")
+            relative = record_path.relative_to(root).as_posix()
+            return {
+                "status": "BLOCKED", "tree_sha256": tree,
+                "tree_sha256_before": tree, "tree_sha256_after": tree,
+                "evidence": [relative],
+                "records": [{"path": relative, **record}],
+            }
+
+        blocked_check = make_check("BLOCKED")
+        blocked_state = _facet_check_state(
+            blocked_check, item="V05", facet="local", criterion=criterion, root=root)
+        assert blocked_state[0] == "BLOCKED", blocked_state
+
+        missing_report_check = make_check("BLOCKED", include_report=False)
+        missing_report_state = _facet_check_state(
+            missing_report_check, item="V05", facet="local", criterion=criterion, root=root)
+        assert missing_report_state[0] == "FAIL", missing_report_state
+
+        mismatched_check = make_check("PASS")
+        mismatched_state = _facet_check_state(
+            mismatched_check, item="V05", facet="local", criterion=criterion, root=root)
+        assert mismatched_state[0] == "FAIL", mismatched_state
+
+
 def make_test_png(width: int, height: int, *, fully_transparent: bool = False) -> bytes:
     rows = bytearray()
     for _ in range(height):
@@ -84,6 +139,7 @@ def test_performance_matrix_report_is_only_harness_evidence() -> None:
 
 
 def main() -> None:
+    test_v05_local_harness_evidence_contract()
     assert _schema_version_is_one(1)
     assert not _schema_version_is_one(True)
     assert not _schema_version_is_one(1.0)
@@ -104,7 +160,7 @@ def main() -> None:
         english_source, chinese_source, release_notes_source, "1.0.0") == []
     commented_workflow = workflow_source.replace(
         "        run: make verify-ci\n", "") + (
-            "\n# run: make verify-ci\n# artifacts/*-verify-ci/\n# runs-on: macos-14\n")
+            "\n# run: make verify-ci\n# artifacts/*-verify-ci/\n# runs-on: macos-15\n")
     assert validate_ci_workflow_text(commented_workflow)
     assert validate_ci_workflow_text(
         workflow_source.replace("if: always()", "if: success()"))
@@ -128,12 +184,12 @@ def main() -> None:
     assert validate_cask_template_text(cask_source, "1.1.0")
     assert validate_cask_template_text(cask_source + "\nnot valid ruby syntax !!!\n", "1.0.0")
     hidden_english = english_source.replace(
-        "The local PaneSketch 1.0.0 candidate can be packaged with make app-bundle and make dmg under artifacts/release/. These packages are not signed or notarized, and have not passed Gatekeeper, clean-install or upgrade validation.",
-        "<!-- The local PaneSketch 1.0.0 candidate can be packaged with make app-bundle and make dmg under artifacts/release/. These packages are not signed or notarized, and have not passed Gatekeeper, clean-install or upgrade validation. -->")
+        "The PaneSketch 1.0.0 candidate uses a free, locally generated self-signed certificate. The certificate is not trusted by default, is not an Apple Developer ID identity, and the package is not notarized. Gatekeeper acceptance, clean installation, and upgrade validation remain unverified.",
+        "<!-- The PaneSketch 1.0.0 candidate uses a free, locally generated self-signed certificate. The certificate is not trusted by default, is not an Apple Developer ID identity, and the package is not notarized. Gatekeeper acceptance, clean installation, and upgrade validation remain unverified. -->")
     assert validate_release_documents(
         hidden_english, chinese_source, release_notes_source, "1.0.0")
     assert validate_release_documents(
-        english_source, chinese_source.replace("尚未签名", "已签名"),
+        english_source, chinese_source.replace("本机生成的自签名证书", "已签名"),
         release_notes_source, "1.0.0")
     assert validate_release_documents(
         english_source, chinese_source, release_notes_source, "1.1.0")
@@ -157,13 +213,13 @@ def main() -> None:
         english_source + "\nThe release passed Gatekeeper.\n",
         chinese_source, release_notes_source, "1.0.0")
     assert validate_release_documents(
-        english_source + "\nThe candidate is signed but has not been notarized.\n",
+        english_source + "\nThe candidate is Apple Developer ID signed but has not been notarized.\n",
         chinese_source, release_notes_source, "1.0.0")
     assert validate_release_documents(
         english_source, chinese_source + "\n该版本的签名和公证均已完成。\n",
         release_notes_source, "1.0.0")
     assert validate_release_documents(
-        english_source + "\nThe candidate is signed; notarization remains incomplete.\n",
+        english_source + "\nThe candidate is Apple Developer ID signed; notarization remains incomplete.\n",
         chinese_source, release_notes_source, "1.0.0")
     assert validate_release_documents(
         english_source,
@@ -640,6 +696,23 @@ def main() -> None:
     v06_levels = completion_status_from_rows(local_preflight_rows)
     assert v06_levels["local_engineering"] == "PASS"
     assert v06_levels["real_environment"] == "NOT_RUN"
+    v05_local_preflight_rows = copy.deepcopy(passing_completion_rows)
+    v05_local_preflight = next(row for row in v05_local_preflight_rows if row["item"] == "V05")
+    v05_local_preflight["local_status"] = "BLOCKED"
+    v05_local_preflight["status"] = "BLOCKED"
+    v05_local_levels = completion_status_from_rows(v05_local_preflight_rows)
+    assert v05_local_levels["local_engineering"] == "BLOCKED"
+    assert v05_local_levels["real_environment"] == "BLOCKED"
+    v05_real_preflight_rows = copy.deepcopy(passing_completion_rows)
+    v05_real_preflight = next(row for row in v05_real_preflight_rows if row["item"] == "V05")
+    v05_real_preflight["real_status"] = "BLOCKED"
+    v05_real_preflight["status"] = "BLOCKED"
+    v05_real_levels = completion_status_from_rows(v05_real_preflight_rows)
+    assert v05_real_levels["local_engineering"] == "PASS"
+    assert v05_real_levels["real_environment"] == "BLOCKED"
+    v05_local_criterion = "e2e-harness-orchestration-control-observation-cleanup-evidence"
+    assert FACET_TARGETS[("V05", "local")][v05_local_criterion] == "e2e-harness-contract"
+    assert FACET_TARGETS[("V05", "local")][v05_local_criterion] != "e2e-test-host-package"
     local_preflight_rows = copy.deepcopy(passing_completion_rows)
     local_preflight_v09 = next(row for row in local_preflight_rows if row["item"] == "V09")
     local_preflight_v09["local_status"] = "PASS"
@@ -966,6 +1039,7 @@ def main() -> None:
                 "build-debug": ("debug-build",),
                 "build-release": ("release-build",),
                 "e2e-host-package": ("e2e-test-host-package",),
+                "e2e-harness-contract": ("e2e-harness-contract",),
                 "test": ("unit-property-coverage",),
                 "integration-test": ("configuration-lock-process", "storage-contracts"),
                 "packaging-config-test": ("update-config-preflight",),
@@ -1113,6 +1187,37 @@ def main() -> None:
                             "evidence": "evidence/snapshot-baseline/output.log",
                         }
                         evidence_path = "evidence/snapshot-baseline/result.json"
+                        (summary_root / evidence_path).write_text(
+                            json.dumps(record), encoding="utf-8")
+                        evidence_paths.append(evidence_path)
+                        continue
+                    if target == "e2e-harness-contract":
+                        run_directory = summary_root / "evidence/e2e-harness-contract"
+                        run_directory.mkdir(parents=True, exist_ok=True)
+                        report_id = (
+                            "V05.local.e2e-harness-orchestration-control-observation-cleanup-evidence"
+                        )
+                        (run_directory / "e2e-harness-readiness.json").write_text(
+                            json.dumps({
+                                "record_type": "panesketch-e2e-harness-readiness",
+                                "schema_version": 1, "source_tree_sha256": tree,
+                                "status": status,
+                            }), encoding="utf-8")
+                        (run_directory / "criterion-results.json").write_text(
+                            json.dumps({
+                                "record_type": "acceptance-criterion-results",
+                                "schema_version": 1, "source_tree_sha256": tree,
+                                "criteria": {report_id: {
+                                    "criterion_id": report_id, "status": status,
+                                }},
+                            }), encoding="utf-8")
+                        evidence_path = "evidence/e2e-harness-contract/result.json"
+                        record = {
+                            "check": "e2e-harness-contract", "status": status,
+                            "tree_identity": tree,
+                            "tree_sha256_before": tree, "tree_sha256_after": tree,
+                            "artifacts": artifact_manifest(run_directory),
+                        }
                         (summary_root / evidence_path).write_text(
                             json.dumps(record), encoding="utf-8")
                         evidence_paths.append(evidence_path)
@@ -1338,8 +1443,8 @@ def main() -> None:
         assert synced["V04"]["status"] == "PASS"
         for item in ("V06", "V08", "E01", "B01"):
             assert synced[item]["status"] == "NOT_RUN", item
-        assert synced["R09"]["real_status"] == "NOT_RUN"
-        assert synced["M7"]["real_status"] == "NOT_RUN"
+        assert synced["R09"]["real_status"] == ""
+        assert synced["M7"]["real_status"] == "PASS", synced["M7"]
         assert synced["V06"]["local_status"] == "NOT_RUN"
 
         stable_index_bytes = sync_csv.read_bytes()
@@ -1853,6 +1958,30 @@ def main() -> None:
                 scenario, item, [checked], complete_contract_root,
             ), item
 
+        mixed_e2e = copy.deepcopy(complete_checks["e2e"])
+        mixed_e2e["records"] = [
+            {key: value for key, value in record.items() if key != "synthetic_test_fixture"}
+            for record in mixed_e2e["records"]
+        ]
+        mixed_e2e["status"] = "BLOCKED"
+        mixed_scenarios = mixed_e2e["scenario_results"]
+        mixed_scenarios["E01"]["status"] = "PASS"
+        mixed_scenarios["E02"]["status"] = "NOT_RUN"
+        assert acceptance_index_module._scenario_status(
+            "E01", [mixed_e2e], ["BLOCKED"], root=complete_contract_root,
+        ) == "PASS"
+        failed_parent = copy.deepcopy(mixed_e2e)
+        failed_parent["status"] = "FAIL"
+        failed_parent["records"] = [
+            {**record, "status": "FAIL"} for record in failed_parent["records"]
+        ]
+        assert acceptance_index_module._scenario_status(
+            "E01", [failed_parent], ["FAIL"], root=complete_contract_root,
+        ) == "PASS"
+        assert acceptance_index_module._scenario_status(
+            "E02", [mixed_e2e], ["BLOCKED"], root=complete_contract_root,
+        ) == "NOT_RUN"
+
         e01 = complete_checks["e2e"]["scenario_results"]["E01"]
         e01_raw = json.loads(
             (complete_contract_root / e01["source_evidence"][0]).read_text(encoding="utf-8")
@@ -2166,7 +2295,7 @@ def main() -> None:
         assert mixed_errors == [], mixed_errors
         with mixed_csv.open(encoding="utf-8", newline="") as file:
             mixed_rows = {row["item"]: row for row in csv.DictReader(file)}
-        assert mixed_rows["V05"]["status"] == "FAIL"
+        assert mixed_rows["V05"]["status"] == "FAIL", mixed_rows["V05"]
         assert mixed_rows["E01"]["status"] == "FAIL"
         assert mixed_rows["E02"]["status"] == "FAIL"
 
@@ -2437,6 +2566,7 @@ for number in range(1, 13):
                     "build-debug": ("debug-build",),
                     "build-release": ("release-build",),
                     "e2e-host-package": ("e2e-test-host-package",),
+                    "e2e-harness-contract": ("e2e-harness-contract",),
                     "test": ("unit-property-coverage",),
                     "integration-test": ("configuration-lock-process", "storage-contracts"),
                     "packaging-config-test": ("update-config-preflight",),
@@ -2586,8 +2716,8 @@ for number in range(1, 13):
         assert pipeline_rows["V05"]["status"] == "NOT_RUN"
         assert pipeline_rows["E01"]["status"] == "NOT_RUN"
         assert pipeline_rows["E12"]["status"] == "NOT_RUN"
-        assert pipeline_rows["R09"]["real_status"] == "NOT_RUN"
-        assert pipeline_rows["M7"]["real_status"] == "NOT_RUN"
+        assert pipeline_rows["R09"]["real_status"] == ""
+        assert pipeline_rows["M7"]["real_status"] == "PASS"
         assert pipeline_rows["V10"]["status"] == "NOT_RUN"
         shutil.rmtree(pipeline_directory)
         shutil.rmtree(e2e_result_path.parent)

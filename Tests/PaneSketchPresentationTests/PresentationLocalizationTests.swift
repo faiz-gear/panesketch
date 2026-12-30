@@ -57,6 +57,22 @@ final class PresentationLocalizationTests: XCTestCase {
       "未保存的布局修改、窗口绑定、工作区模式、自动重排、排除规则和草稿名称都将重置。已保存的工作区保持不变。")
   }
 
+  func testSnapSelectorInstructionsDescribePreviewThenExplicitConfirmation() {
+    let english = PresentationLocalization.string(
+      "snap.selector.instruction", locale: Locale(identifier: "en"))
+    let chinese = PresentationLocalization.string(
+      "snap.selector.instruction", locale: Locale(identifier: "zh-Hans"))
+
+    XCTAssertTrue(english.localizedCaseInsensitiveContains("preview"))
+    XCTAssertTrue(english.localizedCaseInsensitiveContains("confirm"))
+    XCTAssertTrue(english.localizedCaseInsensitiveContains("cancel"))
+    XCTAssertFalse(english.localizedCaseInsensitiveContains("click the map"))
+    XCTAssertTrue(chinese.contains("预览"))
+    XCTAssertTrue(chinese.contains("确认"))
+    XCTAssertTrue(chinese.contains("取消"))
+    XCTAssertFalse(chinese.contains("点击地图"))
+  }
+
   func testExampleLayoutWarningListsEveryDraftValueThatWillReset() {
     let expectedResetTermsByLocale: [(Locale, [String])] = [
       (

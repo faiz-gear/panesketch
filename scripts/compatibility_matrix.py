@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate isolated macOS 14 and current-stable runtime evidence."""
+"""Validate isolated macOS 15 and current-stable runtime evidence."""
 from __future__ import annotations
 
 import argparse
@@ -126,9 +126,9 @@ def _observation_valid(
         major = int(observation["os_version"].split(".", 1)[0])
     except (ValueError, AttributeError):
         return False
-    if target.get("id") == "minimum-supported" and major != 14:
+    if target.get("id") == "minimum-supported" and major != 15:
         return False
-    if target.get("id") == "current-stable" and major < 14:
+    if target.get("id") == "current-stable" and major < 15:
         return False
     if (not isinstance(permissions, list)
             or any(not isinstance(state, str) for state in permissions)
@@ -332,7 +332,7 @@ def main() -> int:
                 tree,
                 ("No v1.0.0 package matching the current source tree is available."
                  if candidate is None else
-                 "No isolated macOS 14 host and current-stable runtime observations were supplied."),
+                 "No isolated macOS 15 host and current-stable runtime observations were supplied."),
                 candidate,
             )
             destination = output_directory / "compatibility-matrix-results.json"
@@ -341,7 +341,7 @@ def main() -> int:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, HarnessContractError, ValueError) as error:
         print(f"Compatibility matrix report failed validation: {error}", file=sys.stderr)
         return 1
-    print(f"{report['status']}: macOS 14 and current-stable target status recorded.")
+    print(f"{report['status']}: macOS 15 and current-stable target status recorded.")
     print(f"Evidence: {(output_directory / 'compatibility-matrix-results.json').name}")
     return {"PASS": 0, "FAIL": 1, "BLOCKED": 10, "NOT_RUN": 11}[report["status"]]
 

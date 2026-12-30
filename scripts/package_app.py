@@ -6,6 +6,7 @@ import json
 import os
 import pathlib
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -97,8 +98,8 @@ def build_app_intents_metadata(resources: pathlib.Path) -> dict[str, object]:
             "--sdk-root", str(sdk_root),
             "--xcode-version", build_version,
             "--platform-family", "macOS",
-            "--deployment-target", "14.0",
-            "--target-triple", f"{architecture}-apple-macos14.0",
+            "--deployment-target", "15.0",
+            "--target-triple", f"{architecture}-apple-macos15.0",
             "--source-file-list", str(source_list),
             "--swift-const-vals-list", str(const_values_list),
             "--stringsdata-file", str(strings_data),
@@ -203,8 +204,62 @@ def embed_sparkle_framework(binary_directory: pathlib.Path, frameworks: pathlib.
     return {"version": "2.11.0", "framework_sha256": framework_sha256}
 
 
+def sign_application_bundle(app: pathlib.Path, mode: str) -> dict[str, object]:
+    if mode == "unsigned":
+        return {"signed": False, "mode": "unsigned", "verification": "NOT_RUN"}
+    if mode == "adhoc":
+        run(["codesign", "--force", "--deep", "--sign", "-", "--timestamp=none", str(app)])
+        identity = "-"
+    elif mode == "self-signed":
+        identity = os.environ.get("PANESKETCH_SIGNING_IDENTITY", "").strip().upper()
+        keychain = pathlib.Path(os.environ.get("PANESKETCH_SIGNING_KEYCHAIN", ""))
+        certificate = pathlib.Path(os.environ.get("PANESKETCH_SIGNING_CERTIFICATE", ""))
+        if not re.fullmatch(r"[0-9A-F]{40}", identity):
+            raise ValueError("self-signed mode requires a 40-character signing certificate fingerprint")
+        if not keychain.is_file() or not certificate.is_file():
+            raise ValueError("self-signed mode requires its temporary keychain and public certificate")
+        fingerprint_text = subprocess.check_output(
+            ["openssl", "x509", "-in", str(certificate), "-noout", "-fingerprint", "-sha1"],
+            cwd=ROOT, text=True,
+        ).strip()
+        certificate_fingerprint = fingerprint_text.rsplit("=", 1)[-1].replace(":", "").upper()
+        if certificate_fingerprint != identity:
+            raise ValueError("signing identity does not match the supplied public certificate")
+        run([
+            "codesign", "--force", "--deep", "--sign", identity,
+            "--keychain", str(keychain), "--timestamp=none", str(app),
+        ])
+    else:
+        raise ValueError("PANESKETCH_SIGN_MODE must be unsigned, adhoc, or self-signed")
+    run(["codesign", "--verify", "--strict", "--deep", str(app)])
+    details = subprocess.check_output(
+        ["codesign", "--display", "--verbose=4", str(app)],
+        cwd=ROOT, text=True, stderr=subprocess.STDOUT,
+    )
+    if mode == "adhoc" and "Signature=adhoc" not in details:
+        raise RuntimeError("The requested local App signature is not an ad-hoc signature")
+    if mode == "self-signed" and ("Signature=adhoc" in details or "Authority=PaneSketch Local Release" not in details):
+        raise RuntimeError("The requested local App signature is not from the PaneSketch self-signed identity")
+    result: dict[str, object] = {
+        "signed": True,
+        "mode": mode,
+        "verification": "PASS",
+        "signature_details": details.strip(),
+    }
+    if mode == "self-signed":
+        certificate = pathlib.Path(os.environ["PANESKETCH_SIGNING_CERTIFICATE"])
+        result.update({
+            "identity_sha1": identity,
+            "certificate_sha256": sha256_file(certificate),
+            "certificate_file": "PaneSketch-Local-Signing-Certificate.pem",
+            "trust": "self-signed-untrusted-by-default",
+        })
+    return result
+
+
 def main() -> int:
     version = os.environ.get("PANESKETCH_VERSION", "1.0.0")
+    signing_mode = os.environ.get("PANESKETCH_SIGN_MODE", "unsigned").strip().lower()
     source_tree_before = source_tree_identity()
     sparkle_feed_url, sparkle_public_key = sparkle_configuration()
     if PACKAGE_SCRATCH.exists():
@@ -260,7 +315,7 @@ def main() -> int:
             "CFBundleURLSchemes": ["panesketch"],
         }],
         "CFBundleShortVersionString": version, "CFBundleVersion": version,
-        "LSMinimumSystemVersion": "14.0", "LSUIElement": True,
+        "LSMinimumSystemVersion": "15.0", "LSUIElement": True,
         "SUEnableAutomaticChecks": False,
         "NSInputMonitoringUsageDescription": (
             "PaneSketch reads global keyboard events only after you enable keyboard controls "
@@ -281,16 +336,19 @@ def main() -> int:
         localized_destination = resources / localized_folder / "InfoPlist.strings"
         localized_destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, localized_destination)
+    with (contents / "Info.plist").open("wb") as handle:
+        plistlib.dump(info, handle, fmt=plistlib.FMT_XML, sort_keys=True)
     source_tree_after = source_tree_identity()
     if source_tree_after != source_tree_before:
         raise RuntimeError("Project inputs changed while the App bundle was being built")
-    with (contents / "Info.plist").open("wb") as handle:
-        plistlib.dump(info, handle, fmt=plistlib.FMT_XML, sort_keys=True)
+    signing = sign_application_bundle(APP, signing_mode)
+    sparkle_metadata["framework_sha256"] = sha256_tree(frameworks / "Sparkle.framework")
     manifest = {
         "version": version, "created_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "git_revision": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
             text=True, capture_output=True, check=False).stdout.strip() or "uncommitted-tree",
-        "signed": False, "notarized": False,
+        "signed": signing["signed"], "notarized": False,
+        "signing": signing,
         "architecture": subprocess.check_output(["uname", "-m"], text=True).strip(),
         "app_intents_metadata": app_intents_metadata,
         "sparkle": {**sparkle_metadata, "configured": sparkle_feed_url is not None},
@@ -303,13 +361,13 @@ def main() -> int:
     }
     RELEASES.mkdir(parents=True, exist_ok=True)
     (RELEASES / "build-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Created unsigned local app bundle {APP}")
+    print(f"Created {signing_mode} local app bundle {APP}")
     return 0
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, subprocess.CalledProcessError, RuntimeError) as error:
+    except (OSError, subprocess.CalledProcessError, RuntimeError, ValueError) as error:
         print(f"App packaging failed: {error}", file=sys.stderr)
         raise SystemExit(1)

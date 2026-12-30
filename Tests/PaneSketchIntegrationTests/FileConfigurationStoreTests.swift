@@ -24,6 +24,27 @@ private actor CompletionFlag {
   func result() -> Bool? { outcome }
 }
 
+private actor ReadCancellationGate {
+  private var blocked = false
+  private var continuation: CheckedContinuation<Void, Never>?
+
+  func wait() async {
+    await withCheckedContinuation { continuation in
+      blocked = true
+      self.continuation = continuation
+    }
+  }
+
+  func waitUntilBlocked() async {
+    while !blocked { await Task.yield() }
+  }
+
+  func release() {
+    continuation?.resume()
+    continuation = nil
+  }
+}
+
 private actor AsyncSignal {
   private var isSignalled = false
 
@@ -52,6 +73,29 @@ private actor LockWaiterSignals {
 }
 
 final class FileConfigurationStoreTests: XCTestCase {
+  func testLayoutTransferReaderPropagatesCancellationBeforeReading() async throws {
+    let (directory, fileURL) = try makeTemporaryURL()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    try Data(repeating: 0x61, count: 256_000).write(to: fileURL)
+
+    let gate = ReadCancellationGate()
+    let reader = SafeLayoutTransferFileReader()
+    let task = Task {
+      await gate.wait()
+      return try await reader.readRegularFile(at: fileURL, maximumBytes: 512_000)
+    }
+    await gate.waitUntilBlocked()
+    task.cancel()
+    await gate.release()
+
+    do {
+      _ = try await task.value
+      XCTFail("Expected cancellation to stop the read before returning data")
+    } catch is CancellationError {
+      XCTAssertTrue(true)
+    }
+  }
+
   private func waitForCompletion(
     _ completion: CompletionFlag, timeout: Duration = .seconds(5)
   ) async -> Bool? {

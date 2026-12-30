@@ -976,8 +976,7 @@ struct SnapSelectorPopover: View {
           } catch {
             return
           }
-          guard let action = next.confirm() else { return }
-          onConfirm(action)
+          machine = next
         }
         .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         .accessibilityElement(children: .ignore)
@@ -1008,7 +1007,9 @@ struct SnapSelectorPopover: View {
       ) {
         ForEach(WindowSnapAction.allCases, id: \.self) { action in
           Button {
-            onConfirm(action)
+            var next = machine
+            next.choose(action)
+            machine = next
           } label: {
             Text(actionTitle(action))
               .lineLimit(1)

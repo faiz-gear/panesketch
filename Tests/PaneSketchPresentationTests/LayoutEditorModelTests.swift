@@ -4,6 +4,10 @@ import PaneSketchDomain
 import PaneSketchInfrastructure
 import XCTest
 
+struct FixedMonotonicClock: MonotonicClockPort {
+  var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+}
+
 @testable import PaneSketchPresentation
 
 private actor DelayedWindowAccess: WindowAccessPort {
@@ -362,7 +366,8 @@ private final class TestSnapDragPointerEvents: GlobalPointerEventPort {
     let event = GlobalPointerEvent(
       kind: kind, accessibilityPosition: Point2D(x: x, y: y),
       appKitPosition: Point2D(x: x, y: 800 - y), processIdentifier: processIdentifier,
-      modifiers: [.control, .shift], streamGeneration: eventStreamGeneration)
+      modifiers: [.control, .shift], streamGeneration: eventStreamGeneration,
+      systemUptime: ProcessInfo.processInfo.systemUptime)
     _ = continuation?.yield(event)
   }
 }
@@ -537,6 +542,12 @@ private actor SuspendedLayoutTransferFile: LayoutTransferFilePort {
   }
 }
 
+private struct CancelledLayoutTransferFile: LayoutTransferFilePort {
+  func readRegularFile(at url: URL, maximumBytes: Int) async throws -> Data {
+    throw CancellationError()
+  }
+}
+
 @MainActor
 final class LayoutEditorModelTests: XCTestCase {
   private func mainDisplayTopologyShape() throws -> DisplayTopologyShape {
@@ -588,6 +599,7 @@ final class LayoutEditorModelTests: XCTestCase {
       pointerEvents: pointerEvents,
       snapDragSessionCoordinator: snapDragSessionCoordinator
         ?? SnapDragSessionCoordinator(
+          clock: FixedMonotonicClock(),
           windows: windows, displays: displays, pointerEvents: pointerEvents))
   }
 
@@ -793,6 +805,7 @@ final class LayoutEditorModelTests: XCTestCase {
     let displays = FixedDisplayTopology(DisplayTopology(version: 1, displays: [display]))
     let pointerEvents = TestSnapDragPointerEvents(authorization: .granted)
     let snapDragSession = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows, displays: displays, pointerEvents: pointerEvents)
     let zone = SnapZoneDefinition(
       id: "center", name: "Centered work area", displayID: "main",
@@ -1959,6 +1972,32 @@ final class LayoutEditorModelTests: XCTestCase {
     await LayoutTransferFileImport.importLayout(from: directoryURL, into: model)
     XCTAssertEqual(model.statusKey, "status.layoutImportFileError")
     XCTAssertEqual(model.layout.id, importedID)
+  }
+
+  func testCancelledLayoutTransferDoesNotReplaceCurrentLayout() async throws {
+    let display = DisplaySnapshot(
+      id: "main", name: "Main",
+      usableFrame: Rect2D(x: 0, y: 0, width: 1_200, height: 800), scale: 2)
+    let directory = FileManager.default.temporaryDirectory
+      .appendingPathComponent(
+        "PaneSketchLayoutImportCancelled-" + UUID().uuidString, isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let store = FileConfigurationStore(fileURL: directory.appendingPathComponent("config.json"))
+    let model = makeModel(
+      windows: DelayedWindowAccess(),
+      displays: FixedDisplayTopology(DisplayTopology(version: 1, displays: [display])),
+      store: store, permission: GrantedAccessibility(),
+      layoutTransferFiles: CancelledLayoutTransferFile())
+    await model.load()
+    model.selectLayout(LayoutPresets.halfAndHalf)
+    let originalLayout = model.layout
+
+    let imported = await model.importLayoutFile(at: URL(fileURLWithPath: "/virtual/layout.json"))
+
+    XCTAssertFalse(imported)
+    XCTAssertEqual(model.layout, originalLayout)
+    XCTAssertEqual(model.statusKey, "status.layoutImportCancelled")
+    XCTAssertFalse(model.isBusy)
   }
 
   func testLayoutFileImportReservesOperationBeforeAwaitingFileRead() async throws {

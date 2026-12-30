@@ -84,8 +84,8 @@ def validate_ci_workflow_text(text: str, *, ruby: str = "ruby") -> list[str]:
         job = candidate if isinstance(candidate, dict) else {}
         if not isinstance(candidate, dict):
             errors.append("isolated-macos job must be a mapping")
-    if job.get("runs-on") != "macos-14":
-        errors.append("isolated-macos job must use macos-14")
+    if job.get("runs-on") != "macos-15":
+        errors.append("isolated-macos job must use macos-15")
     if job.get("timeout-minutes") != 60:
         errors.append("isolated-macos job must have the 60-minute timeout")
     if set(job) != {"runs-on", "timeout-minutes", "steps"}:
@@ -206,30 +206,33 @@ def validate_release_documents(
     if not english_text or not chinese_text or not notes_text:
         return ["Release documentation contains an unclosed hidden comment or has no visible content"]
     if (f"{version} candidate" not in english_text.lower()
-            or "make app-bundle" not in english_text
-            or "make dmg" not in english_text
+            or "make self-signed-dmg" not in english_text
             or "artifacts/release/" not in english_text
-            or "not signed or notarized" not in english_text.lower()
-            or "have not passed gatekeeper" not in english_text.lower()
-            or "clean-install or upgrade validation" not in english_text.lower()):
+            or "locally generated self-signed certificate" not in english_text.lower()
+            or "not an apple developer id" not in english_text.lower()
+            or "not notarized" not in english_text.lower()
+            or "gatekeeper acceptance" not in english_text.lower()
+            or "clean installation" not in english_text.lower()
+            or "upgrade validation" not in english_text.lower()):
         errors.append("English README must describe the candidate commands and unsigned install limits")
     if (f"{version} 候选版本" not in chinese_text
-            or "make app-bundle" not in chinese_text
-            or "make dmg" not in chinese_text
+            or "make self-signed-dmg" not in chinese_text
             or "artifacts/release/" not in chinese_text
-            or "尚未签名" not in chinese_text
+            or "本机生成的自签名证书" not in chinese_text
+            or "不是 Apple Developer ID 签名" not in chinese_text
             or "公证" not in chinese_text
             or "Gatekeeper" not in chinese_text
             or "干净安装" not in chinese_text
             or "升级验证" not in chinese_text):
         errors.append("Simplified Chinese README must describe the candidate commands and unsigned install limits")
     expected_title = f"# PaneSketch {version} candidate · release notes draft"
-    expected_state = "**State:** unsigned local candidate. Do not publish these notes as a completed release."
+    expected_state = "**State:** self-signed local candidate. Do not publish these notes as a completed release."
     if (expected_title not in notes_text or expected_state not in notes_text
             or "artifacts/release/" not in notes_text
-            or "unnotarized" not in notes_text.lower()
-            or "No public download URL or release checksum is provided" not in notes_text):
-        errors.append("Release notes must match the unsigned local candidate and its version")
+            or "not notarized" not in notes_text.lower()
+            or "public release provides a DMG" not in notes_text
+            or "public download URL or release checksum is provided" in notes_text):
+        errors.append("Release notes must match the self-signed candidate and its version")
     def has_positive_claim(text: str) -> bool:
         # Strip only the exact refuted signing predicate. Any following claim,
         # including another release gate joined with “and”, remains visible.
@@ -242,14 +245,14 @@ def validate_release_documents(
             r"(?:并非|不属实(?:的是)?)\s*(?:(?:该|此|这个)\s*)?候选(?:版本|版)?"
             r"(?:已|已经)?签名(?:并(?:已|已经)?公证)?",
             " ", text)
-        text = re.sub(r"not signed or notarized|not signed|notarized,?\s+and have not passed", " ", text, flags=re.IGNORECASE)
+        text = re.sub(r"self-signed with a free local identity|not signed by apple developer id|not signed|notarized,?\s+and have not passed", " ", text, flags=re.IGNORECASE)
         text = re.sub(r"a signed test update chain has not been run", " ", text, flags=re.IGNORECASE)
         text = re.sub(r"signed distribution,?\s+notarization,?\s+gatekeeper acceptance.*?remain incomplete", " ", text, flags=re.IGNORECASE)
         text = re.sub(r"signing and notarization:\s*", " ", text, flags=re.IGNORECASE)
         text = re.sub(r"尚未签名、公证|签名和公证分发仍待完成|签名与公证：", " ", text)
         clauses = re.split(r"[.!?;。！？；\n]|\s+but\s+|\s+and\s+|\s+但\s+|\s+而且\s+|、", text, flags=re.IGNORECASE)
         checks = (
-            (r"\bsigned\b|签名", r"(?:not\s+signed|unsigned|un-signed|尚未\s*签名|未\s*签名|仍待完成|仍未完成|未完成|outstanding|remain(?:s)?\s+incomplete)"),
+            (r"Apple Developer ID(?: Application)? signed|由 Apple Developer ID 签名", r"(?:not signed by Apple Developer ID|不是 Apple Developer ID 签名|不属于 Apple Developer ID 签名|unsigned|未签名)"),
             (r"\bnotarized\b|公证", r"(?:not\s+notarized|unnotarized|尚未\s*公证|未\s*公证|仍待完成|仍未完成|未完成|outstanding|remain(?:s)?\s+incomplete)"),
             (r"passed?\s+(?:the\s+)?gatekeeper|通过(?:了)?\s*Gatekeeper", r"(?:not\s+passed|尚未\s*通过|未\s*通过|没有\s*通过|仍待完成|仍未完成|未完成|outstanding|remain(?:s)?\s+incomplete)"),
             (r"passed?\s+(?:the\s+)?(?:clean[- ]install|upgrade)(?:\s+validation)?|(?:干净安装|安装|升级)(?:验证|检查)?(?:已|已经)?通过", r"(?:not\s+passed|尚未\s*通过|未\s*通过|没有\s*通过|仍待完成|仍未完成|未完成|outstanding|remain(?:s)?\s+incomplete)"),

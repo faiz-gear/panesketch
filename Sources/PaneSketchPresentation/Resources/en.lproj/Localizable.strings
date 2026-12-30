@@ -106,7 +106,7 @@
 "snap.selector.displayArrangement" = "Screen arrangement";
 "snap.selector.selectedDisplay" = "Target screen: %@";
 "snap.selector.noSelection" = "No area selected";
-"snap.selector.instruction" = "Hover to preview a position. Click the map or an area button to move once. Arrow keys, Return, and Escape are also available.";
+"snap.selector.instruction" = "Hover to preview. Choose an area, then select Move window to apply once. Use arrow keys to choose, Return to confirm, or Escape to cancel.";
 "snap.selector.confirm" = "Move window";
 "snap.selector.cancel" = "Cancel";
 "snap.drag.title" = "Snap preview";
@@ -272,6 +272,7 @@
 "status.layoutImported" = "Layout imported and selected";
 "status.layoutImportError" = "Could not import this layout file";
 "status.layoutImportFileError" = "Choose a regular JSON layout file";
+"status.layoutImportCancelled" = "Layout import was cancelled";
 "status.layoutImportTooLarge" = "Layout files must be 1 MiB or smaller";
 "status.layoutImportTooDeep" = "Layout file structure is too deeply nested";
 "status.layoutImportMalformed" = "Layout file is not valid JSON";

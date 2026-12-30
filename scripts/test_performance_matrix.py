@@ -52,7 +52,7 @@ class CompatibilityMetadataTests(unittest.TestCase):
     def test_compatibility_matrix_has_minimum_and_unresolved_stable_target(self) -> None:
         matrix.validate_compatibility_metadata()
         target_by_id = {target["id"]: target for target in matrix.COMPATIBILITY_MATRIX["targets"]}
-        self.assertEqual(target_by_id["minimum-supported"]["major_version"], 14)
+        self.assertEqual(target_by_id["minimum-supported"]["major_version"], 15)
         self.assertIsNone(target_by_id["current-stable"]["major_version"])
         self.assertTrue(target_by_id["current-stable"]["runtime_evidence_required"])
 

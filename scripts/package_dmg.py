@@ -107,7 +107,9 @@ def main() -> int:
     if manifest.get("artifacts", {}).get("app_bundle_sha256") != current_app_sha256:
         raise ValueError("App bundle does not match its build manifest. Rebuild it first.")
 
-    dmg = RELEASES / f"PaneSketch-{version}-unsigned-local.dmg"
+    signing_mode = manifest.get("signing", {}).get("mode", "unsigned")
+    suffix = {"adhoc": "adhoc-local", "self-signed": "self-signed-local"}.get(signing_mode, "unsigned-local")
+    dmg = RELEASES / f"PaneSketch-{version}-{suffix}.dmg"
     with tempfile.TemporaryDirectory(prefix="panesketch-dmg-stage-") as temporary:
         staging = pathlib.Path(temporary)
         # Sparkle.framework relies on version and XPC symlinks. Preserve them in the
@@ -140,7 +142,7 @@ def main() -> int:
     temporary_manifest = MANIFEST.with_suffix(".json.tmp")
     temporary_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     temporary_manifest.replace(MANIFEST)
-    print(f"Created and verified unsigned local disk image {dmg}")
+    print(f"Created and verified {signing_mode} local disk image {dmg}")
     print(f"DMG SHA-256 {checksum}")
     print(f"Mounted App bundle SHA-256 {current_app_sha256}")
     print("Signing, notarization and Gatekeeper acceptance remain unverified.")

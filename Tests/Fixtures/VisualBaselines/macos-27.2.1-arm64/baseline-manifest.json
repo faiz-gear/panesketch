@@ -3,8 +3,8 @@
   "schema_version": 1,
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "architecture": "arm64",
-  "captured_from_tree": "aafc34ce788cf9b994158a0e1b8e81a6a900958d4eaed98cc0a753812b01a7db",
-  "capture_evidence": "artifacts/20261230T012004.771820Z-ui-snapshot-preflight/snapshot-manifest.json",
+  "captured_from_tree": "10e53a084feade470bf07811e81ab6ea738be959fd50c271f53cc1384b50ef4c",
+  "capture_evidence": "artifacts/20261230T111706.419179Z-ui-snapshot-preflight/snapshot-manifest.json",
   "comparison": "exact PNG SHA-256 within matching OS and architecture",
   "snapshots": [
     {
@@ -387,127 +387,127 @@
     },
     {
       "path": "snap-drag-custom-zone-en-dark.png",
-      "bytes": 45004,
-      "sha256": "65a15383ee9785547195c403d5ccd62952adf7cc4192c4f74b29371698c54813",
+      "bytes": 44488,
+      "sha256": "fbede153d7d6a869a4064e1e7738ff34b5865013b9054e5f065f14d3224530f6",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-custom-zone-en-light.png",
-      "bytes": 53621,
-      "sha256": "427f534275b32acb49bb76d9a95ac47adab21d6739d7dc9e380558bf6e6f400d",
+      "bytes": 52482,
+      "sha256": "64a45ad277cd05b5ccfe3821f9c0c6c567209697c0e2eb683aa37a1e463dca01",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-custom-zone-zh-Hans-dark.png",
-      "bytes": 44126,
-      "sha256": "f43d3ddc014e1a04ba64271c4bf6e4d8895476f7d15bf0b9daa58993faabb3dc",
+      "bytes": 44058,
+      "sha256": "2fb6b77be19d1a0dd35e1710207dfe9ec6f14674a9e8aa79f005a265b75d9ef8",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-custom-zone-zh-Hans-light.png",
-      "bytes": 53090,
-      "sha256": "a598426c0432c8a36719a372eb282d908b2a58624da66bb451b040a94da21c6b",
+      "bytes": 51836,
+      "sha256": "537cd2d8b609f156233bf6aefaa7d9e45b835fd7dce2f5c62ea9195766573024",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-en-dark.png",
-      "bytes": 43919,
-      "sha256": "18ad8db8b7a12e7f180701fd7be3dc140e27a70c05c2a5256918f5883daaf0e2",
+      "bytes": 42897,
+      "sha256": "bd1bc993348b645c1b4d611db9b774a1957b5f930d078e5be702ea1a4e506a7a",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-en-light.png",
-      "bytes": 51634,
-      "sha256": "72d4efad66341ef28c9d82e89efa21c1ef239be8097a14eae56c6bcdd0791716",
+      "bytes": 50528,
+      "sha256": "2f331c6d6cae6a5dd3c9573c4b80bced5ef5e4e01b4bbf6c2c58e7a6c6bf460b",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-keyboard-enabled-en-dark.png",
-      "bytes": 43215,
-      "sha256": "ee17a1cd44f75c9c6fc33b0bb9ed061004d2d227ce6159fd4ea5c72b3cb1144f",
+      "bytes": 42321,
+      "sha256": "d1c6fc5cc59e4289720a9dead13987964fb28e4c5b00bb71e727ebf30fab48ef",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-keyboard-enabled-en-light.png",
-      "bytes": 50933,
-      "sha256": "a41531d4b8c75a9176e5a82a5b945d2f07603bec336aa6050ac7fbd07a01cf0a",
+      "bytes": 49733,
+      "sha256": "46b584c662b316389a154c9080ee104bbc926437f10352f3da656892290dba9a",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-keyboard-enabled-zh-Hans-dark.png",
-      "bytes": 40413,
-      "sha256": "60a3263b70116891e71bbe635c8544a4f739b64014284729eee629be12697763",
+      "bytes": 39691,
+      "sha256": "0ba3eaa0d4d9524f7ee66005fe6bfae34d76c974faba7d91c9dce510502c3bf6",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-keyboard-enabled-zh-Hans-light.png",
-      "bytes": 49060,
-      "sha256": "8715c1f414f5c0d14369ffa6b665ce46e66dbbdc32845c7e6a9cedebcaff97b0",
+      "bytes": 47896,
+      "sha256": "78e47f56aef332fb940c3f698c496bbcfe0cc695840893ac8b932ad9e257d0e9",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-zh-Hans-dark.png",
-      "bytes": 41079,
-      "sha256": "06a6e9d11699ebc46ae3af4dee86d519398801d0a4979c870e4d5675f6436b71",
+      "bytes": 40581,
+      "sha256": "9d3e702c017f1ea9679cdb5c50a2942000ef9c6271168ef82bb4126a0e934f1d",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-drag-preview-zh-Hans-light.png",
-      "bytes": 49444,
-      "sha256": "7f3f6dac215f645be33d61f7b6c1fa644e2b1494137de12adeed416ffb2299b2",
+      "bytes": 48273,
+      "sha256": "6352f7d7f1842b1ea1bbe1d2bb75621ee830f3cda5d3bd57d0e3dbbc1f46c3c7",
       "pixel_width": 504,
       "pixel_height": 440
     },
     {
       "path": "snap-selector-en-light.png",
-      "bytes": 118526,
-      "sha256": "437a5dda9c4f3ef8e7ee127be761b6e7afe0aa8496898ed5f00daa6c15c6da40",
+      "bytes": 120059,
+      "sha256": "b9d1ff875855b450846b03bca029ffa43c81110880a5f4e74e8746a86bcd63ef",
       "pixel_width": 1000,
       "pixel_height": 1120
     },
     {
       "path": "snap-selector-selected-left-third-en-light.png",
-      "bytes": 125548,
-      "sha256": "ee3e56e40ed60255d4d9f81643fcdbcca57f4a25e81ee8e821328d79602ed154",
+      "bytes": 127174,
+      "sha256": "ce178c08e367ac0e5be65f5fabed6d516cb5df9e813b8890600a4f8feff5241c",
       "pixel_width": 1000,
       "pixel_height": 1120
     },
     {
       "path": "snap-selector-selected-left-third-zh-Hans-light.png",
-      "bytes": 120183,
-      "sha256": "106d7423c164b48ff7c650a044e004b697a2ef2c3d1d14d0aba09c2fb5a20e35",
+      "bytes": 122309,
+      "sha256": "6ca89acbba82c705a9837fa76a8fc1bbfab73b684611fca3a00a31938cefee23",
       "pixel_width": 1000,
       "pixel_height": 1120
     },
     {
       "path": "snap-selector-zh-Hans-light.png",
-      "bytes": 112535,
-      "sha256": "885e37f787d99049b92654249d5d6ede36d546967b79091b2e0c8442132257f7",
+      "bytes": 114562,
+      "sha256": "58159f05c4b51f0db3a0188a57ddaa890a199334a4db3807e4d8a9347976c032",
       "pixel_width": 1000,
       "pixel_height": 1120
     },
     {
       "path": "workspace-mode-en-light.png",
-      "bytes": 445861,
-      "sha256": "be27706436238aaca52f007d3dd3a0ac9a6df48009f68962da078c95a23ca700",
+      "bytes": 443195,
+      "sha256": "2e0b935842a499a9465326671d3d7831a3cfff41f46333609c2fbafe97d21a72",
       "pixel_width": 2080,
       "pixel_height": 2360
     },
     {
       "path": "workspace-mode-zh-Hans-light.png",
-      "bytes": 424329,
-      "sha256": "9f840a61618ced7e68dffd9faf01a37f13119976daa1f17d5161e38f1fda61d3",
+      "bytes": 419933,
+      "sha256": "9a6af46013a2db56feb07d6f77b589c0486cbff83590fee0c57a3970c80c39dd",
       "pixel_width": 2080,
       "pixel_height": 2360
     },

@@ -71,8 +71,8 @@ def ci_workflow_contract_error(source: str) -> str | None:
                 current_step["with"][key.strip()] = value.strip()
 
     job = jobs.get("isolated-macos")
-    if not isinstance(job, dict) or job.get("runs_on") != "macos-14":
-        return "CI must run the isolated-macos job on macos-14"
+    if not isinstance(job, dict) or job.get("runs_on") != "macos-15":
+        return "CI must run the isolated-macos job on macos-15"
     steps = job.get("steps")
     if not isinstance(steps, list):
         return "CI isolated-macos job has no step list"

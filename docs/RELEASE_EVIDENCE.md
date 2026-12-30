@@ -1,6 +1,6 @@
 # External release evidence
 
-`make release-check` validates local unsigned-package materials and can import a separate evidence package for M8.real, R10.formal and I08.formal. It exits non-zero while any required external criterion is blocked, has not run or fails validation.
+`make release-check` validates local package materials and can import a separate evidence package for M8.real, R10.formal and I08.formal. It exits non-zero while any required external criterion is blocked, has not run or fails validation.
 
 ## Input directory
 
@@ -34,6 +34,6 @@ An independent reviewer must inspect the original evidence, its capture context,
 
 The review object is a structured record supplied with the report. Its reviewer ID and approval value are self-reported and have no cryptographic authentication. Retaining the imported source report prevents an ordinary post-import metadata edit from becoming valid by merely recalculating the review digest. A party that can rewrite the retained source, import manifest and local artifact inventory can still replace the local evidence package. Digests bind internal records to bytes but do not authenticate the collector or reviewer. The validator checks that a desktop-demo file has a recognized media-container signature and a matching SHA-256. That check does not prove the file is playable, that the reported duration is accurate, or that it shows the required actions. The independent reviewer must open the recording, verify at least 15 seconds of relevant content, and inspect the visible capture context.
 
-`make package-local-check` validates local package and release materials only. It calls `release_check.py --local-only` internally and ignores external evidence settings. Neither command establishes signed distribution readiness, real installation behavior or the v1.0 release gates by itself.
+`make package-local-check` validates local package and release materials only. It calls `release_check.py --local-only` internally and ignores external evidence settings. Neither command establishes trusted distribution readiness, real installation behavior or the v1.0 release gates by itself.
 
-The current locally generated App and DMG are unsigned and unnotarized. The current packaging flow cannot satisfy the signed-candidate requirements for R10 or I08, so those formal criteria remain blocked until signed candidate generation, notarization and a signed update path are available and independently verified.
+The current local App and DMG are self-signed with a locally generated certificate and are not notarized. The public certificate is published for identity inspection, while macOS does not trust it by default. This package does not satisfy the Developer ID, notarization, clean-install, upgrade or signed update-chain requirements for R10 or I08. Those formal criteria remain blocked.

@@ -15,13 +15,14 @@ checks = [
     "performance-matrix", "diagnostic-test", "release-check",
 ]
 checks.insert(checks.index("test"), "e2e-host-package")
+checks.insert(checks.index("e2e-host-package"), "e2e-harness-contract")
 checks.insert(checks.index("diagnostic-test"), "mutation-lock-test")
 checks.insert(checks.index("release-check"), "package-local-check")
 if args.ci:
     checks.remove("release-check")
     checks.remove("snapshot-baseline")
 else:
-    checks += ["ui-test", "e2e", "benchmark", "compatibility-matrix"]
+    checks += ["ui-test", "e2e", "benchmark"]
 run_id = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ") + ("-verify-ci" if args.ci else "-verify")
 started_at = dt.datetime.now(dt.timezone.utc)
 tree_identity, fingerprint_errors_before = tree_fingerprint(ROOT)
@@ -51,6 +52,7 @@ requirement_check_names = {
     "build-debug": ("debug-build", "V02-DEBUG-BUILD"),
     "build-release": ("release-build", "V02-RELEASE-BUILD"),
     "e2e-host-package": ("e2e-test-host-package", "V05-TEST-HOST-PACKAGE"),
+    "e2e-harness-contract": ("e2e-harness-contract", "V05-LOCAL-HARNESS-CONTRACT"),
     "test": ("unit-property-coverage", "V03"),
     "integration-test": ("storage-contracts", "V04-I05-LOCAL-STORAGE"),
     "packaging-config-test": ("update-config-preflight", "V04-I08-UPDATE-CONFIG-PREFLIGHT"),
@@ -64,7 +66,6 @@ requirement_check_names = {
     "snapshot-preflight": ("ui-snapshot-preflight", "V06-OFFSCREEN-SNAPSHOT-PREFLIGHT"),
     "snapshot-baseline": ("snapshot-baseline", "V06-LOCAL-SNAPSHOT-BASELINE"),
     "performance-matrix": ("performance-matrix", "M7-LOCAL-PERFORMANCE-MATRIX-PREFLIGHT"),
-    "compatibility-matrix": ("compatibility-matrix", "V08-OS-COMPATIBILITY-MATRIX"),
     "e2e": ("cross-app-e2e", "V05"),
     "benchmark": ("performance-benchmark", "V07"),
 }

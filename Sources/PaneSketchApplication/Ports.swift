@@ -112,7 +112,7 @@ public struct GlobalPointerEvent: Equatable, Sendable {
   public init(
     kind: GlobalPointerEventKind, accessibilityPosition: Point2D,
     appKitPosition: Point2D, processIdentifier: Int32?, modifiers: PointerModifierFlags,
-    streamGeneration: UInt64 = 0, systemUptime: TimeInterval = ProcessInfo.processInfo.systemUptime
+    streamGeneration: UInt64 = 0, systemUptime: TimeInterval
   ) {
     self.kind = kind
     self.accessibilityPosition = accessibilityPosition
@@ -122,6 +122,12 @@ public struct GlobalPointerEvent: Equatable, Sendable {
     self.streamGeneration = streamGeneration
     self.systemUptime = systemUptime
   }
+}
+
+/// Supplies a monotonic timestamp at an application boundary without coupling use cases to a
+/// platform clock. Event sources and asynchronous completion checks share the same clock domain.
+public protocol MonotonicClockPort: Sendable {
+  var now: TimeInterval { get }
 }
 
 @MainActor

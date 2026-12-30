@@ -27,7 +27,7 @@ def observation(target_id: str, candidate: dict[str, str] = CANDIDATE) -> dict[s
         "record_type": "macos-compatibility-target-observation",
         "schema_version": 1, "source_tree_sha256": TREE,
         "target_id": target_id, "candidate": candidate,
-        "os_version": "14.8.1" if minimum else "27.2.1",
+        "os_version": "15.0.1" if minimum else "27.2.1",
         "os_build": "fixture build", "cpu_architecture": "arm64",
         "xcode_version": "fixture Xcode", "sdk_version": "fixture SDK",
         "accessibility_permission_states": ["not-granted", "granted"],
@@ -128,7 +128,7 @@ class CompatibilityMatrixContractTests(unittest.TestCase):
     def test_compatibility_matrix_has_minimum_and_unresolved_stable_target(self) -> None:
         matrix.validate_compatibility_metadata()
         target_by_id = {target["id"]: target for target in matrix.COMPATIBILITY_MATRIX["targets"]}
-        self.assertEqual(target_by_id["minimum-supported"]["major_version"], 14)
+        self.assertEqual(target_by_id["minimum-supported"]["major_version"], 15)
         self.assertIsNone(target_by_id["current-stable"]["major_version"])
         self.assertTrue(target_by_id["current-stable"]["runtime_evidence_required"])
 

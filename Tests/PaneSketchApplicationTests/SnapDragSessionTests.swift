@@ -2,6 +2,10 @@
 import PaneSketchDomain
 import XCTest
 
+struct FixedMonotonicClock: MonotonicClockPort {
+  var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+}
+
 private actor SnapDragWindowAccess: WindowAccessPort {
   var candidates: [WindowSnapshot]
   private(set) var writeCount = 0
@@ -247,7 +251,8 @@ final class SnapDragSessionTests: XCTestCase {
     let topology = DisplayTopology(version: 1, displays: [display])
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(topology)
-    let session = SnapDragSessionCoordinator(windows: windows, displays: displays)
+    let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(), windows: windows, displays: displays)
     let began = await beginSession(session)
     XCTAssertEqual(began, .idle)
     let preview = await session.consume(
@@ -278,6 +283,7 @@ final class SnapDragSessionTests: XCTestCase {
     let topology = DisplayTopology(version: 1, displays: [display])
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows, displays: SnapDragDisplayAccess(topology))
     let zone = SnapZoneDefinition(
       id: "center", name: "Centered work area", displayID: "main",
@@ -311,6 +317,7 @@ final class SnapDragSessionTests: XCTestCase {
 
   func testArrowSelectionLeavesCustomZoneAndUsesStandardAction() async throws {
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
     try await session.setCustomSnapZones([
@@ -335,7 +342,8 @@ final class SnapDragSessionTests: XCTestCase {
   func testNoModifierOrNonTitlebarMouseDownNeverBeginsSession() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display]))
-    let session = SnapDragSessionCoordinator(windows: windows, displays: displays)
+    let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(), windows: windows, displays: displays)
     let missingModifier = await session.consume(
       event(.leftMouseDown, modifiers: [.control]), modifier: .controlShift)
     XCTAssertEqual(missingModifier, .idle)
@@ -355,6 +363,7 @@ final class SnapDragSessionTests: XCTestCase {
     let topology = DisplayTopology(version: 1, displays: [display])
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows, displays: SnapDragDisplayAccess(topology))
 
     let down = await session.consume(
@@ -392,6 +401,7 @@ final class SnapDragSessionTests: XCTestCase {
     covering.frame = Rect2D(x: 650, y: 100, width: 200, height: 180)
     let windows = SnapDragWindowAccess(candidates: [original, covering])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
 
@@ -432,6 +442,7 @@ final class SnapDragSessionTests: XCTestCase {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     await windows.suspendNextHitTest()
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
     let down = event(.leftMouseDown, modifiers: [], uptime: 10)
@@ -463,6 +474,7 @@ final class SnapDragSessionTests: XCTestCase {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     await windows.suspendNextHitTest()
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
 
@@ -486,6 +498,7 @@ final class SnapDragSessionTests: XCTestCase {
   func testStreamCancellationClearsOnlyPendingOrdinaryDragBeforeModifierActivation() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(
         DisplayTopology(version: 1, displays: [display])))
@@ -515,6 +528,7 @@ final class SnapDragSessionTests: XCTestCase {
     await windows.setHitTestRegion(
       .content, in: Rect2D(x: 100, y: 240, width: 500, height: 260))
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(
         DisplayTopology(version: 1, displays: [display])))
@@ -541,6 +555,7 @@ final class SnapDragSessionTests: XCTestCase {
   func testModifierClickWithoutPriorDragDoesNotStartSelector() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
     _ = await session.consume(
@@ -560,6 +575,7 @@ final class SnapDragSessionTests: XCTestCase {
   func testModifierPresentOnLaterDragStartsWithoutFlagsChangedEvent() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
     _ = await session.consume(
@@ -586,6 +602,7 @@ final class SnapDragSessionTests: XCTestCase {
     let topology = DisplayTopology(version: 1, displays: [display])
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows, displays: SnapDragDisplayAccess(topology))
     let missingPID = await session.consume(
       event(.leftMouseDown, pid: nil), modifier: .controlShift)
@@ -604,6 +621,7 @@ final class SnapDragSessionTests: XCTestCase {
     XCTAssertEqual(changedPIDDrag, .cancelled)
 
     let releaseSession = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(topology))
     _ = await beginSession(releaseSession)
@@ -619,6 +637,7 @@ final class SnapDragSessionTests: XCTestCase {
     let duplicate = snapshot(token: "other")
     let ambiguousWindows = SnapDragWindowAccess(candidates: [snapshot(), duplicate])
     let ambiguous = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: ambiguousWindows, displays: SnapDragDisplayAccess(topology))
     let ambiguousBegin = await beginSession(ambiguous)
     XCTAssertEqual(ambiguousBegin, .idle)
@@ -627,6 +646,7 @@ final class SnapDragSessionTests: XCTestCase {
     XCTAssertEqual(ambiguousMove, .idle)
 
     let fixed = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot(resizable: false)]),
       displays: SnapDragDisplayAccess(topology))
     let fixedBegin = await beginSession(fixed)
@@ -640,7 +660,8 @@ final class SnapDragSessionTests: XCTestCase {
     let topology = DisplayTopology(version: 1, displays: [display])
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(topology)
-    let session = SnapDragSessionCoordinator(windows: windows, displays: displays)
+    let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(), windows: windows, displays: displays)
     _ = await beginSession(session)
     _ = await session.consume(event(.leftMouseDragged, x: 10, y: 200), modifier: .controlShift)
     let escaped = await session.consume(event(.escape), modifier: .controlShift)
@@ -666,6 +687,7 @@ final class SnapDragSessionTests: XCTestCase {
     XCTAssertEqual(releaseAfterCancellation, .idle)
 
     let flagSession = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(topology))
     _ = await beginSession(flagSession)
@@ -692,6 +714,7 @@ final class SnapDragSessionTests: XCTestCase {
     let topology = DisplayTopology(version: 1, displays: [display])
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows, displays: SnapDragDisplayAccess(topology))
     _ = await beginSession(session)
     _ = await session.consume(event(.leftMouseDragged, x: 10, y: 200), modifier: .controlShift)
@@ -726,6 +749,7 @@ final class SnapDragSessionTests: XCTestCase {
     for changedWindow in unsupportedStates {
       let windows = SnapDragWindowAccess(candidates: [snapshot()])
       let session = SnapDragSessionCoordinator(
+        clock: FixedMonotonicClock(),
         windows: windows,
         displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
       _ = await beginSession(session)
@@ -744,6 +768,7 @@ final class SnapDragSessionTests: XCTestCase {
     await windows.suspendNextHitTest()
     let pointerEvents = await MainActor.run { SnapDragPointerEvents(generation: 7) }
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])),
       pointerEvents: pointerEvents)
@@ -769,6 +794,7 @@ final class SnapDragSessionTests: XCTestCase {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     await windows.suspendNextHitTest()
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
     let downEvent = event(.leftMouseDown)
@@ -791,6 +817,7 @@ final class SnapDragSessionTests: XCTestCase {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     await windows.suspendNextHitTest()
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])))
 
@@ -817,6 +844,7 @@ final class SnapDragSessionTests: XCTestCase {
   func testStaleQueuedMouseUpAfterOverflowCannotCommit() async {
     let pointerEvents = await MainActor.run { SnapDragPointerEvents(generation: 4) }
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])),
       pointerEvents: pointerEvents)
@@ -861,6 +889,7 @@ final class SnapDragSessionTests: XCTestCase {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     await windows.suspendNextHitTest()
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])),
       pointerEvents: pointerEvents)
@@ -881,6 +910,7 @@ final class SnapDragSessionTests: XCTestCase {
   func testCancellationDuringGenerationReadCannotRestoreBeginSession() async {
     let pointerEvents = await MainActor.run { SnapDragPointerEvents(generation: 15) }
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])),
       pointerEvents: pointerEvents)
@@ -909,6 +939,7 @@ final class SnapDragSessionTests: XCTestCase {
     await pointerEvents.suspendGenerationRead(number: 1)
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])),
       pointerEvents: pointerEvents)
@@ -932,6 +963,7 @@ final class SnapDragSessionTests: XCTestCase {
     let pointerEvents = await MainActor.run { SnapDragPointerEvents(generation: 18) }
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows,
       displays: SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display])),
       pointerEvents: pointerEvents)
@@ -957,6 +989,7 @@ final class SnapDragSessionTests: XCTestCase {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display]))
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: windows, displays: displays, pointerEvents: pointerEvents)
     _ = await beginSession(session, with: event(.leftMouseDown, streamGeneration: 9))
     _ = await session.consume(
@@ -979,7 +1012,8 @@ final class SnapDragSessionTests: XCTestCase {
   func testEscapeCancelsFinishAfterSessionHasBeenClaimed() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display]))
-    let session = SnapDragSessionCoordinator(windows: windows, displays: displays)
+    let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(), windows: windows, displays: displays)
     _ = await beginSession(session)
     _ = await session.consume(event(.leftMouseDragged, x: 10, y: 250), modifier: .controlShift)
     await displays.suspendNextRead()
@@ -997,7 +1031,8 @@ final class SnapDragSessionTests: XCTestCase {
   func testModifierReleaseCancelsFinishAfterSessionHasBeenClaimed() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display]))
-    let session = SnapDragSessionCoordinator(windows: windows, displays: displays)
+    let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(), windows: windows, displays: displays)
     _ = await beginSession(session)
     _ = await session.consume(event(.leftMouseDragged, x: 10, y: 250), modifier: .controlShift)
     await displays.suspendNextRead()
@@ -1018,7 +1053,8 @@ final class SnapDragSessionTests: XCTestCase {
   func testConcurrentSecondFinishCannotDuplicateFirstCommit() async {
     let windows = SnapDragWindowAccess(candidates: [snapshot()])
     let displays = SnapDragDisplayAccess(DisplayTopology(version: 1, displays: [display]))
-    let session = SnapDragSessionCoordinator(windows: windows, displays: displays)
+    let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(), windows: windows, displays: displays)
     _ = await beginSession(session)
     _ = await session.consume(event(.leftMouseDragged, x: 10, y: 250), modifier: .controlShift)
     await displays.suspendNextRead()
@@ -1040,6 +1076,7 @@ final class SnapDragSessionTests: XCTestCase {
   func testModifierDragSupportsKeyboardDirectionAndConfirmation() async {
     let topology = DisplayTopology(version: 1, displays: [display])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(topology))
     _ = await beginSession(session)
@@ -1058,6 +1095,7 @@ final class SnapDragSessionTests: XCTestCase {
       fullFrame: Rect2D(x: -900, y: 0, width: 900, height: 600), scale: 1)
     let topology = DisplayTopology(version: 1, displays: [display, external])
     let session = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(topology))
     _ = await beginSession(session)
@@ -1081,6 +1119,7 @@ final class SnapDragSessionTests: XCTestCase {
       id: "overlap", name: "Overlap", usableFrame: Rect2D(x: 400, y: 100, width: 300, height: 300),
       fullFrame: Rect2D(x: 400, y: 100, width: 300, height: 300), scale: 1)
     let overlappingSession = SnapDragSessionCoordinator(
+      clock: FixedMonotonicClock(),
       windows: SnapDragWindowAccess(candidates: [snapshot()]),
       displays: SnapDragDisplayAccess(DisplayTopology(version: 2, displays: [display, overlap])))
     _ = await beginSession(overlappingSession)

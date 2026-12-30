@@ -8,9 +8,10 @@ EXPECTED = {
     "PaneSketchInfrastructure": {"PaneSketchApplication", "PaneSketchDomain"},
     "PaneSketchUpdateInfrastructure": {"PaneSketchApplication"},
     "PaneSketchPresentation": {"PaneSketchApplication", "PaneSketchDomain"},
+    "PaneSketchE2EHarness": set(),
     "PaneSketchApp": {"PaneSketchApplication", "PaneSketchDomain", "PaneSketchInfrastructure", "PaneSketchPresentation"},
     "PaneSketchCLI": {"PaneSketchApplication", "PaneSketchDomain", "PaneSketchInfrastructure"},
-    "WindowTestHost": set(),
+    "WindowTestHost": {"PaneSketchE2EHarness"},
     "PaneSketchMutationLockProbe": {"PaneSketchInfrastructure"},
 }
 EXPECTED["PaneSketchApp"].add("PaneSketchUpdateInfrastructure")
@@ -21,9 +22,10 @@ ALLOWED_IMPORTS = {
     "PaneSketchInfrastructure": {"Foundation", "CoreFoundation", "CoreGraphics", "AppKit", "ApplicationServices", "Darwin", "os", "PaneSketchApplication", "PaneSketchDomain"},
     "PaneSketchUpdateInfrastructure": {"Foundation", "PaneSketchApplication", "Sparkle"},
     "PaneSketchPresentation": {"Foundation", "Combine", "SwiftUI", "AppKit", "UniformTypeIdentifiers", "PaneSketchApplication", "PaneSketchDomain"},
+    "PaneSketchE2EHarness": {"Foundation", "CryptoKit", "Darwin"},
     "PaneSketchApp": {"Foundation", "SwiftUI", "AppKit", "AppIntents", "PaneSketchApplication", "PaneSketchInfrastructure", "PaneSketchPresentation", "PaneSketchDomain", "PaneSketchUpdateInfrastructure"},
     "PaneSketchCLI": {"Foundation", "Darwin", "PaneSketchApplication", "PaneSketchInfrastructure", "PaneSketchDomain"},
-    "WindowTestHost": {"Foundation", "AppKit"},
+    "WindowTestHost": {"Foundation", "AppKit", "PaneSketchE2EHarness"},
     "PaneSketchMutationLockProbe": {"Foundation", "Darwin", "PaneSketchInfrastructure"},
 }
 PROJECT_MODULES = set(EXPECTED)
@@ -80,6 +82,10 @@ def check_import_fixture(target: str, source: str) -> list[str]:
         r"\bSnapDragSessionCoordinator\s*\(", source
     ):
         errors.append("Presentation must receive the snap session coordinator from an assembly root")
+    if target == "PaneSketchPresentation" and re.search(
+        r"securityScopedResource", source, re.IGNORECASE
+    ):
+        errors.append("Presentation must delegate security-scoped resource access to Infrastructure")
     return errors
 
 def self_test() -> None:
@@ -96,6 +102,9 @@ def self_test() -> None:
     assert check_import_fixture(
         "PaneSketchPresentation", "let coordinator = SnapDragSessionCoordinator(windows: windows, displays: displays)"
     ), "Presentation dependency assembly was not rejected"
+    assert check_import_fixture(
+        "PaneSketchPresentation", "url.startAccessingSecurityScopedResource()"
+    ), "Presentation security-scoped file access was not rejected"
     cycle_data = json.loads((fixtures / "cycle" / "graph.json").read_text())
     graph = {name: set(dependencies) for name, dependencies in cycle_data.items()}
     assert cycle_exists(graph), "cycle fixture does not contain a cycle"

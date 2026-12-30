@@ -163,6 +163,7 @@ final class LayoutEditorSnapshotTests: XCTestCase {
       windowAccess: windows, displays: displays, catalog: LayoutWorkspaceUseCases(store: store),
       permission: SnapshotPermission(), pointerEvents: pointerEvents,
       snapDragSessionCoordinator: SnapDragSessionCoordinator(
+        clock: FixedMonotonicClock(),
         windows: windows, displays: displays, pointerEvents: pointerEvents))
     await model.load()
     await model.refreshWindows()
@@ -265,13 +266,13 @@ final class LayoutEditorSnapshotTests: XCTestCase {
             .environment(\.locale, locale)
             .environment(\.colorScheme, scheme),
           named: "snap-drag-preview-\(localeName)-\(schemeName)",
-          into: snapshotDirectory, size: NSSize(width: 252, height: 220))
+          into: snapshotDirectory, size: NSSize(width: 252, height: 220), pixelScale: 2)
         try render(
           SnapDragOverlayView(preview: dragPreview, keyboardControlsEnabled: true)
             .environment(\.locale, locale)
             .environment(\.colorScheme, scheme),
           named: "snap-drag-preview-keyboard-enabled-\(localeName)-\(schemeName)",
-          into: snapshotDirectory, size: NSSize(width: 252, height: 220))
+          into: snapshotDirectory, size: NSSize(width: 252, height: 220), pixelScale: 2)
         let customDragPreview = SnapDragPreview(
           window: window, displayID: "snapshot-main", displayBounds: primaryFrame,
           displays: dragPreview.displays, pointer: Point2D(x: 720, y: 450),
@@ -285,7 +286,7 @@ final class LayoutEditorSnapshotTests: XCTestCase {
             .environment(\.locale, locale)
             .environment(\.colorScheme, scheme),
           named: "snap-drag-custom-zone-\(localeName)-\(schemeName)",
-          into: snapshotDirectory, size: NSSize(width: 252, height: 220))
+          into: snapshotDirectory, size: NSSize(width: 252, height: 220), pixelScale: 2)
       }
     }
 
@@ -401,6 +402,12 @@ final class LayoutEditorSnapshotTests: XCTestCase {
 
     model.workspaceMode = .hybrid
     for (localeName, locale) in locales {
+      let expectedDisplayName = localeName == "zh-Hans" ? "主显示器" : "Main display"
+      await displays.setDisplayName(expectedDisplayName)
+      let didRefresh = await model.refreshWindows()
+      XCTAssertTrue(didRefresh)
+      XCTAssertEqual(model.selectedDisplay?.name, expectedDisplayName)
+      XCTAssertEqual(model.workspaceMode, .hybrid)
       let focusedView = LayoutEditorView(model: model)
         .environment(\.locale, locale)
         .environment(\.colorScheme, .light)
@@ -536,14 +543,27 @@ final class LayoutEditorSnapshotTests: XCTestCase {
   }
 
   private func render<Content: View>(
-    _ content: Content, named name: String, into directory: URL, size: NSSize
+    _ content: Content, named name: String, into directory: URL, size: NSSize,
+    pixelScale: CGFloat? = nil
   ) throws {
     let hostingView = NSHostingView(rootView: content)
     hostingView.frame = NSRect(origin: .zero, size: size)
     hostingView.needsLayout = true
     hostingView.layoutSubtreeIfNeeded()
     hostingView.needsDisplay = true
-    let bitmap = try XCTUnwrap(hostingView.bitmapImageRepForCachingDisplay(in: hostingView.bounds))
+    let bitmap: NSBitmapImageRep
+    if let pixelScale {
+      bitmap = try XCTUnwrap(
+        NSBitmapImageRep(
+          bitmapDataPlanes: nil,
+          pixelsWide: Int(size.width * pixelScale),
+          pixelsHigh: Int(size.height * pixelScale),
+          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+      bitmap.size = size
+    } else {
+      bitmap = try XCTUnwrap(hostingView.bitmapImageRepForCachingDisplay(in: hostingView.bounds))
+    }
     hostingView.cacheDisplay(in: hostingView.bounds, to: bitmap)
     XCTAssertGreaterThan(bitmap.pixelsWide, 400)
     XCTAssertGreaterThan(bitmap.pixelsHigh, 300)

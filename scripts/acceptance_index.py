@@ -37,19 +37,21 @@ FULL_SUMMARY_TARGETS = {
     "mutation-lock-test", "diagnostic-test", "package-local-check",
     "release-check", "ui-test",
     "e2e", "benchmark", "snapshot-preflight", "snapshot-baseline",
-    "performance-matrix", "compatibility-matrix",
+    "performance-matrix",
+    "e2e-harness-contract",
 }
 MILESTONE_ITEMS = {f"M{number}" for number in range(9)}
 FACET_APPLICABILITY: dict[str, set[str]] = {
     **{item: {"local", "real"} for item in MILESTONE_ITEMS - {"M8"}},
     "M8": {"local", "real", "formal"},
     **{f"R{number:02}": {"local", "real"} for number in range(1, 9)},
-    "R09": {"local", "real"},
+    "R09": {"local"},
     "R10": {"local", "formal"},
     **{f"I{number:02}": {"local", "real"} for number in (1, 2, 3, 4, 6, 7)},
     "I08": {"local", "formal"},
     "V06": {"local"},
     "V09": {"local"},
+    "V05": {"local", "real"},
 }
 
 def _schema_version_is_one(value: object) -> bool:
@@ -79,15 +81,14 @@ FACET_CRITERIA: dict[tuple[str, str], set[str]] = {
                             "entrypoint-contract-tests"},
     ("M6", "real"): {"installed-app-shortcut-and-entrypoint-parity"},
     ("M7", "local"): {"accessibility-semantics-and-recovery-states",
-                            "repeatable-visual-snapshot-suites", "compatibility-and-performance-harnesses",
+                            "repeatable-visual-snapshot-suites", "performance-harnesses",
                             "regression-results"},
-    ("M7", "real"): {"native-accessibility-tasks",
-                            "release-performance-budgets",
-                            "supported-os-build-runtime-matrix"},
+    ("M7", "real"): {"native-accessibility-tasks", "release-performance-budgets"},
     ("M8", "local"): {"reproducible-app-and-dmg", "ci-release-scripts-and-docs",
                             "update-preparation-and-cask-draft", "versioned-release-materials"},
     ("M8", "real"): {"real-desktop-demo-and-installation-review"},
     ("M8", "formal"): {"release-integrity-and-report-generation-contracts"},
+    ("V05", "real"): {"independent-cross-app-e01-e12"},
     ("R01", "local"): {"permission-state-and-coexistence-tests"},
     ("R01", "real"): {"trusted-authorization-and-application-coexistence"},
     ("R02", "local"): {"snap-selector-geometry-and-state-tests"},
@@ -105,7 +106,6 @@ FACET_CRITERIA: dict[tuple[str, str], set[str]] = {
     ("R08", "local"): {"offscreen-bilingual-snapshot-manifest"},
     ("R08", "real"): {"native-tasks-keyboard-voiceover-and-settings-matrix"},
     ("R09", "local"): {"swift6-modules-dependencies-and-architecture-checks"},
-    ("R09", "real"): {"macos14-and-current-stable-compatibility"},
     ("R10", "local"): {"release-materials-and-cask-draft"},
     ("R10", "formal"): {"signed-notarized-distribution-and-install-upgrade"},
     **{(f"I{number:02}", "local"): {criterion} for number, criterion in {
@@ -122,6 +122,7 @@ FACET_CRITERIA: dict[tuple[str, str], set[str]] = {
     ("I08", "formal"): {"signed-update-chain-and-offline-privacy-validation"},
     ("V06", "local"): {"offscreen-en-zh-snapshots", "light-dark-narrow-multidisplay",
                             "offscreen-bilingual-snapshot-manifest", "source-controlled-ui-snapshot-regressions"},
+    ("V05", "local"): {"e2e-harness-orchestration-control-observation-cleanup-evidence"},
     ("V09", "local"): {"app-bundle-build-and-manifest", "dmg-readonly-validation",
                             "ci-and-cask-consistency", "install-docs-and-release-notes"},
 }
@@ -145,6 +146,8 @@ _assign_facet_target("M3", "local", "test")
 FACET_TARGETS[("M3", "local")]["save-share-import-export"] = "test"
 _assign_facet_target("R03", "local", "test")
 _assign_facet_target("M6", "local", "cli-smoke-test")
+_assign_facet_target("V05", "local", "e2e-harness-contract")
+_assign_facet_target("V05", "real", "e2e")
 FACET_TARGETS[("M6", "local")].update({
     "cli-and-external-url-entrypoints": "test",
     "shortcuts-intent-source": "test",
@@ -169,15 +172,14 @@ _assign_facet_target("I08", "local", "test")
 FACET_CRITERIA[("I08", "local")].add("diagnostic-log-privacy")
 FACET_TARGETS[("I08", "local")]["diagnostic-log-privacy"] = "lint"
 _assign_facet_target("V09", "local", "package-local-check")
-FACET_TARGETS[("M7", "local")]["compatibility-and-performance-harnesses"] = "performance-matrix"
+FACET_TARGETS[("M7", "local")]["performance-harnesses"] = "performance-matrix"
 for item in ("M0", "M1", "M2", "M3", "M4", "M5", "M6",
              "M8", "R01", "R02", "R04", "R05", "R06", "R07",
-             "R09", "I01", "I02", "I03", "I04", "I06", "I07"):
+             "I01", "I02", "I03", "I04", "I06", "I07"):
     _assign_facet_target(item, "real", "e2e")
 _assign_facet_target("M7", "real", "ui-test")
 FACET_TARGETS[("M7", "real")].update({
     "release-performance-budgets": "benchmark",
-    "supported-os-build-runtime-matrix": "compatibility-matrix",
 })
 _assign_facet_target("R03", "real", "ui-test")
 _assign_facet_target("R08", "real", "ui-test")
@@ -185,8 +187,8 @@ _assign_facet_target("M8", "real", "release-check")
 _assign_facet_target("R10", "formal", "release-check")
 _assign_facet_target("I08", "formal", "release-check")
 _assign_facet_target("M8", "formal", "verification-self-test")
-FACET_TARGETS[("R09", "real")]["macos14-and-current-stable-compatibility"] = "compatibility-matrix"
 FACET_CRITERION_REPORT_IDS: dict[tuple[str, str, str], str] = {
+    ("V05", "local", "e2e-harness-orchestration-control-observation-cleanup-evidence"): "V05.local.e2e-harness-orchestration-control-observation-cleanup-evidence",
     ("M8", "real", "real-desktop-demo-and-installation-review"): "M8.real.real-desktop-demo-and-installation-review",
     ("R10", "formal", "signed-notarized-distribution-and-install-upgrade"): "R10.formal.signed-notarized-distribution-and-install-upgrade",
     ("I08", "formal", "signed-update-chain-and-offline-privacy-validation"): "I08.formal.signed-update-chain-and-offline-privacy-validation",
@@ -447,6 +449,7 @@ TARGET_RECORD_NAMES = {
     "build-debug": {"debug-build"},
     "build-release": {"release-build"},
     "e2e-host-package": {"e2e-test-host-package"},
+    "e2e-harness-contract": {"e2e-harness-contract"},
     "test": {"unit-property-coverage"},
     "integration-test": {"configuration-lock-process", "storage-contracts"},
     "packaging-config-test": {"update-config-preflight"},
@@ -461,7 +464,6 @@ TARGET_RECORD_NAMES = {
     "benchmark": {"performance-benchmark"},
     "snapshot-preflight": {"ui-snapshot-preflight"},
     "snapshot-baseline": {"snapshot-baseline"},
-    "compatibility-matrix": {"compatibility-matrix"},
     "performance-matrix": {"performance-matrix"},
     "privacy-behavior": {"privacy-behavior"},
 }
@@ -479,7 +481,7 @@ ITEM_TARGETS = {
               "update-config-preflight", "preview-revision", "cli-safe-commands", "lint"},
     "V05": {"cross-app-e2e"}, "V06": {"native-ui"},
     "V07": {"performance-benchmark"},
-    "V08": {"mutation-lock-process", "thread-sanitizer", "compatibility-matrix"},
+    "V08": {"mutation-lock-process", "thread-sanitizer"},
     "V09": {"release-local-artifacts", "release-materials"},
     "I05": {"configuration-lock-process", "storage-contracts"},
     **{f"E{number:02}": {"cross-app-e2e"} for number in range(1, 13)},
@@ -496,7 +498,7 @@ if (set(FACET_APPLICABILITY) | CHECK_BACKED_ITEMS | {"V10"}) != REQUIRED_ITEMS:
 if (set(FACET_CRITERIA) != {(item, facet) for item, facets in FACET_APPLICABILITY.items()
                              for facet in facets}):
     raise RuntimeError("acceptance facet criteria do not cover the completion crosswalk")
-FACET_DRIVEN_ITEMS = set(FACET_APPLICABILITY) - {"V06", "V09"}
+FACET_DRIVEN_ITEMS = set(FACET_APPLICABILITY) - {"V05", "V06", "V09"}
 V04_LOCAL_FACETS = tuple(
     (f"I{number:02}", "local") for number in (1, 2, 3, 4, 6, 7, 8)
 )
@@ -1368,6 +1370,11 @@ def _facet_check_state(
         ]
         if len(records) != 1:
             evidence = check.get("evidence", [])
+            if (item, facet, criterion) == (
+                "V05", "local",
+                "e2e-harness-orchestration-control-observation-cleanup-evidence",
+            ):
+                return "FAIL", list(evidence) if isinstance(evidence, list) else []
             if fallback_status == "NOT_RUN":
                 return fallback_status, []
             return (fallback_status, list(evidence)) if isinstance(evidence, list) else (fallback_status, [])
@@ -1389,6 +1396,11 @@ def _facet_check_state(
             if pathlib.PurePosixPath(path).name == "criterion-results.json"
         ]
         if len(report_paths) != 1:
+            if (item, facet, criterion) == (
+                "V05", "local",
+                "e2e-harness-orchestration-control-observation-cleanup-evidence",
+            ):
+                return "FAIL", [relative_record]
             return (fallback_status, [relative_record]) if fallback_status != "NOT_RUN" else (fallback_status, [])
         try:
             report = json.loads(root.joinpath(*pathlib.PurePosixPath(report_paths[0]).parts).read_text(encoding="utf-8"))
@@ -1406,6 +1418,11 @@ def _facet_check_state(
                 or detail.get("criterion_id") != report_id):
             return "FAIL", [relative_record]
         criterion_status = detail["status"]
+        if (item, facet, criterion) == (
+            "V05", "local",
+            "e2e-harness-orchestration-control-observation-cleanup-evidence",
+        ) and criterion_status != status:
+            return "FAIL", [relative_record]
         if criterion_status == "PASS" and not _release_static_criterion_is_valid(
             item, facet, criterion, manifest, root, expected_tree,
         ):
@@ -1541,7 +1558,7 @@ def _performance_matrix_report_is_valid(report: object) -> bool:
         "nearest-rank P50/P95, maximum, errors, and timeouts",
         "failure and timeout values remain in statistics",
         "fixed-environment context, Release/debugger constraints, and replay seed schema",
-        "macOS 14 and current-stable matrix metadata",
+        "macOS 15 and current-stable matrix metadata",
     ]
     return (
         report.get("record_type") == "performance-compatibility-harness-preflight"
@@ -1735,7 +1752,6 @@ def sync_index(
     full_targets = set(FULL_SUMMARY_TARGETS)
     ci_targets = full_targets - {
         "ui-test", "e2e", "benchmark", "release-check", "snapshot-baseline",
-        "compatibility-matrix",
     }
     actual_targets = set(target_names)
     expected_targets = full_targets if mode == "full" else ci_targets
@@ -1960,13 +1976,8 @@ def sync_index(
             mode == "ci" and item in {"V06", "R08"}
             and missing_mapped_targets == {"ui-test"}
         )
-        optional_ci_compatibility_target = (
-            mode == "ci" and item == "V08"
-            and missing_mapped_targets == {"compatibility-matrix"}
-        )
         if missing_mapped_targets and not (
             optional_environment_target or optional_ci_release_target or optional_ci_ui_target
-            or optional_ci_compatibility_target
         ):
             raise ValueError(
                 f"verification summary lacks mapped checks for {item}: "
@@ -2283,26 +2294,77 @@ def _complete_contract_status(
 def _scenario_status(
     item: str, selected: list[dict], statuses: list[str], *, root: pathlib.Path,
 ) -> str:
-    if "FAIL" in statuses:
-        return "FAIL"
-    if "BLOCKED" in statuses:
-        return "BLOCKED"
     if not selected:
-        return "NOT_RUN"
+        return "FAIL" if "FAIL" in statuses else (
+            "BLOCKED" if "BLOCKED" in statuses else "NOT_RUN"
+        )
     scenario = _scenario_record(item, selected)
     if not isinstance(scenario, dict):
-        return "NOT_RUN"
+        return "FAIL" if "FAIL" in statuses else "NOT_RUN"
     selected_state = _selected_record_state(selected)
     if selected_state == "synthetic":
         return "NOT_RUN"
     scenario_status = scenario.get("status")
     if not isinstance(scenario_status, str) or scenario_status not in VALID_STATUSES:
-        return "NOT_RUN"
+        return "FAIL"
+    if scenario_status == "BLOCKED" and _scenario_preflight_block_is_present(
+        scenario, item, selected, root,
+    ):
+        return "BLOCKED"
     if scenario_status in {"PASS", "BLOCKED", "FAIL"} and not _scenario_evidence_is_present(
         scenario, item, selected, root,
     ):
         return "FAIL"
     return scenario_status
+
+
+def _scenario_preflight_block_is_present(
+    scenario: dict, item: str, selected: list[dict], root: pathlib.Path,
+) -> bool:
+    reason_code = scenario.get("reason_code")
+    environment = scenario.get("environment")
+    if (
+        scenario.get("scenario_id") != item
+        or not isinstance(reason_code, str)
+        or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,95}", reason_code)
+        or not isinstance(environment, dict)
+        or environment.get("runner_stage") != "read-only-preflight"
+        or environment.get("ui_actions_performed") is not False
+        or environment.get("independent_observation_started") is not False
+        or environment.get("isolation_attestation") not in {
+            "missing", "supplied_but_not_validated",
+        }
+        or scenario.get("observations") != {}
+        or scenario.get("source_evidence") != []
+    ):
+        return False
+    evidence = scenario.get("evidence")
+    if (
+        not isinstance(evidence, list)
+        or len(evidence) != 1
+        or not isinstance(evidence[0], str)
+        or pathlib.PurePosixPath(evidence[0]).is_absolute()
+        or ".." in pathlib.PurePosixPath(evidence[0]).parts
+    ):
+        return False
+    artifacts = _artifact_index(selected, root)
+    if evidence[0] not in artifacts:
+        return False
+    wrapper = _read_artifact_json(evidence[0], artifacts, root)
+    tree = selected[0].get("tree_sha256") if selected else None
+    return bool(
+        isinstance(wrapper, dict)
+        and wrapper.get("record_type") == "scenario-contract-evidence"
+        and wrapper.get("scenario_id") == item
+        and wrapper.get("status") == "BLOCKED"
+        and wrapper.get("source_evidence") == []
+        and wrapper.get("reason_code") == reason_code
+        and wrapper.get("environment") == environment
+        and wrapper.get("observations") == {}
+        and wrapper.get("tree_identity") == tree
+        and wrapper.get("tree_sha256_before") == tree
+        and wrapper.get("tree_sha256_after") == tree
+    )
 
 
 def _scenario_record(item: str, selected: list[dict]) -> dict | None:

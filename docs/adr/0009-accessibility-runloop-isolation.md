@@ -21,7 +21,7 @@ Every remote AX element receives the existing 50 ms messaging timeout. Window re
 - Observer cleanup is asynchronous. The gate suppresses callbacks immediately, and removal completes when the runtime actor processes its queued close operation. An internal awaitable cleanup point is available while the public synchronous notifier stop remains non-blocking.
 - Unit evidence proves actor execution on the dedicated non-main thread and UI-actor progress while that executor is blocked. Fake ports still do not prove real AXObserver registration, source removal, callback delivery, or callback-context release.
 - A single process-lifetime run-loop thread and a recurring distant-future keep-alive timer remain alive until process exit.
-- macOS 14 minimum-target builds are required because OSAllocatedUnfairLock is available on that deployment target.
+- earlier macOS minimum-target builds are required because OSAllocatedUnfairLock is available on that deployment target.
 
 ## Verification
 

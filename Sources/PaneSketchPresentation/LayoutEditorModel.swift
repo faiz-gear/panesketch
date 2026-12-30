@@ -960,7 +960,12 @@ public final class LayoutEditorModel: ObservableObject {
     do {
       let data = try await layoutTransferFiles.readRegularFile(
         at: url, maximumBytes: 1_048_576)
+      try Task.checkCancellation()
       return await importLayoutDataUnderOperation(data)
+    } catch is CancellationError {
+      statusKey = "status.layoutImportCancelled"
+      statusDetail = ""
+      return false
     } catch LayoutTransferFileReadError.tooLarge {
       statusKey = "status.layoutImportTooLarge"
       statusDetail = ""

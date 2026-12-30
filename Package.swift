@@ -4,12 +4,13 @@ import PackageDescription
 let package = Package(
   name: "PaneSketch",
   defaultLocalization: "en",
-  platforms: [.macOS(.v14)],
+  platforms: [.macOS(.v15)],
   products: [
     .library(name: "PaneSketchDomain", targets: ["PaneSketchDomain"]),
     .library(name: "PaneSketchApplication", targets: ["PaneSketchApplication"]),
     .library(name: "PaneSketchInfrastructure", targets: ["PaneSketchInfrastructure"]),
     .library(name: "PaneSketchPresentation", targets: ["PaneSketchPresentation"]),
+    .library(name: "PaneSketchE2EHarness", targets: ["PaneSketchE2EHarness"]),
     .executable(name: "PaneSketchDesktop", targets: ["PaneSketchApp"]),
     .executable(name: "PaneSketchCLI", targets: ["PaneSketchCLI"]),
     .executable(name: "PaneSketchWindowTestHost", targets: ["WindowTestHost"]),
@@ -54,7 +55,8 @@ let package = Package(
       dependencies: ["PaneSketchApplication", "PaneSketchDomain", "PaneSketchInfrastructure"],
       resources: [.process("Resources")]
     ),
-    .executableTarget(name: "WindowTestHost"),
+    .executableTarget(name: "WindowTestHost", dependencies: ["PaneSketchE2EHarness"]),
+    .target(name: "PaneSketchE2EHarness"),
     .executableTarget(
       name: "PaneSketchMutationLockProbe",
       dependencies: ["PaneSketchInfrastructure"]
@@ -74,6 +76,8 @@ let package = Package(
         "PaneSketchInfrastructure",
       ]
     ),
+    .testTarget(
+      name: "PaneSketchE2EHarnessTests", dependencies: ["PaneSketchE2EHarness"]),
     .testTarget(
       name: "PaneSketchCLITests",
       dependencies: [
