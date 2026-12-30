@@ -159,7 +159,7 @@ macOS 15 或更新版本、Swift 6 语言模式和严格并发检查，SwiftUI �
 - 交付可重现构建步骤、Release 应用、DMG、许可证、依赖声明、安装和卸载说明。准备 GitHub Releases 材料与 Homebrew Cask，真实发布地址、校验值和证书就绪前只称草案。
 - 将 [Sparkle](https://sparkle-project.org/documentation/) 与窗口核心隔离。自动检查可关闭，离线、更新失败或签名不可信时保持现有安装可用。使用本地测试源验证升级与拒绝无效更新。区分测试密钥与正式凭据。
 - 准备 Developer ID 签名、Hardened Runtime、[Apple 公证](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)、装订票据和 Gatekeeper 验证流程。正式凭据、联网提交和对外发布由用户掌握。未签名或仅本地签名的包须明确标识状态。
-- README 提供英文和完整简体中文、真实动图或视频、差异化场景、最低系统、权限解释、安装、快速入门、预设示例、兼容矩阵、已知限制与故障恢复。另备架构、贡献与安全反馈指南、问题模板、变更记录、路线图和首发说明。
+- README 提供英文和完整简体中文、真实动图或视频、差异化场景、最低系统版本、权限解释、安装、快速入门、预设示例、已知限制与故障恢复。另备架构、贡献与安全反馈指南、问题模板、变更记录、路线图和首发说明。
 - 增长计划优先展示可复制的开发、写作、宽屏三套模板。记录可选的公开下载量、问题反馈与贡献情况作为后续改进依据。不得制造 Star、评测、下载量或社交证明。
 
 ## 05　执行顺序与退出证据

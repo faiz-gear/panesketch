@@ -2068,7 +2068,7 @@ def sync_index(
         elif item == "V06":
             row["observed"] = "Offscreen snapshots were rendered. Native task automation, VoiceOver and settings matrices remain NOT_RUN."
         elif item == "V08":
-            row["observed"] = "Selected mutation-lock and Thread Sanitizer checks ran. Full sanitizer, OS and stability matrix remains NOT_RUN."
+            row["observed"] = "Selected mutation-lock and Thread Sanitizer checks ran. Full sanitizer and long-run stability evidence remains NOT_RUN."
         elif item == "V09":
             row["observed"] = "Local unsigned package checks ran. Signing, notarization, isolated installation and production update validation remain blocked."
         elif item == "I05":

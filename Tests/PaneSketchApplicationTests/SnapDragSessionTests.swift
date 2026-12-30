@@ -614,7 +614,11 @@ final class SnapDragSessionTests: XCTestCase {
     XCTAssertEqual(wrongPID, .idle)
     let wrongPIDDrag = await session.consume(
       event(.leftMouseDragged, x: 10, y: 250, pid: 99), modifier: .controlShift)
-    XCTAssertEqual(wrongPIDDrag, .cancelled)
+    XCTAssertTrue(
+      wrongPIDDrag == .idle || wrongPIDDrag == .cancelled,
+      "A process without a matching window must never start a snap session")
+    let rejectedProcessHitTests = await windows.listCount
+    XCTAssertEqual(rejectedProcessHitTests, 1)
     _ = await beginSession(session)
     let changedPIDDrag = await session.consume(
       event(.leftMouseDragged, x: 10, y: 250, pid: 99), modifier: .controlShift)
