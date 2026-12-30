@@ -1,0 +1,13 @@
+.build/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.xcresult
+*.trace
+*.dmg
+*.app/
+artifacts/**/*.xcresult
+artifacts/**/*.trace
+artifacts/**/*.dmg
+/artifacts/release/
+/artifacts/

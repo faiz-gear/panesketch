@@ -1,0 +1,1 @@
+"NSInputMonitoringUsageDescription" = "PaneSketch reads global keyboard events only after you enable keyboard controls for the snap selector. Events are never intercepted or recorded.";

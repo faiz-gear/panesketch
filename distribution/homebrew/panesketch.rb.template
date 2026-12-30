@@ -1,0 +1,20 @@
+# Draft only. Replace the repository owner, exact release URL and SHA-256 after a reviewed,
+# signed and notarized release has been published. This template is not a valid public Cask.
+cask "panesketch" do
+  version "1.0.0"
+  sha256 "REPLACE_WITH_RELEASE_SHA256"
+
+  url "https://github.com/REPLACE_OWNER/REPLACE_REPOSITORY/releases/download/v#{version}/PaneSketch-#{version}.dmg"
+  name "PaneSketch"
+  desc "Local-first macOS window layout editor"
+  homepage "https://github.com/REPLACE_OWNER/REPLACE_REPOSITORY"
+
+  app "PaneSketch.app"
+  binary "PaneSketch.app/Contents/Helpers/panesketch"
+
+  caveats do
+    "Accessibility access must be enabled in System Settings before moving other applications' windows."
+  end
+
+  uninstall quit: "dev.panesketch.PaneSketch"
+end

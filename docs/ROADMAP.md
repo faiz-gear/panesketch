@@ -1,0 +1,11 @@
+# Roadmap and evidence
+
+The authoritative scope is docs/brief/GOAL.md, SPEC.md and VERIFICATION.md. The current repository is an implementation candidate, not a complete v1.0 release.
+
+Completed local slices include deterministic layout geometry, coordinate transforms, window matching, plan/commit/read-back, guarded undo, versioned local configuration, cross-instance file locking, layout-only CLI import/export, allowlisted preview-only URL parsing and dispatch, Shortcuts entities and preview intents, first-run preset queries, stale-plan invalidation, single-flight startup, layout editor model tests, two locale resource sets, CLI safe command checks, architecture probes, modifier-drag snap selection with custom trigger/target previews, automatic Tiling/Hybrid reflow policies with exclusions, and unsigned packaging with mounted-DMG content and hash verification.
+
+Remaining implementation and validation work includes isolated-desktop verification of pointer-adjacent placement and release interaction, trusted multi-display workspace restoration, native Shortcuts discovery, and a signed Sparkle update-chain test using an isolated test identity. URL-triggered apply remains intentionally absent until an explicit confirmation path is implemented and tested. Local gesture, topology-settling retry, and automatic reflow logic is covered by isolated tests, while native AX behavior and hardware topology are unverified.
+
+Remaining verification includes the contractual application and total executable-line thresholds, meaningful mutation tests, controlled real AX probes, the E01–E12 matrix, UI task screenshots, VoiceOver and accessibility setting coverage, minimum macOS testing, all B01–B08 measurements, packaging install/upgrade/uninstall, and signed/notarized Gatekeeper checks. A local unsigned bundle is not evidence for those gates.
+
+Run IDs, exact commands, source-tree hashes and output paths belong in docs/acceptance-index.csv and artifacts/. Update the status only from a matching run against an unchanged tree. Use PASS only for the complete requirement, FAIL for an unmet local criterion, BLOCKED for a concrete external prerequisite, and NOT_RUN for absent implementation or evidence.

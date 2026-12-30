@@ -1,0 +1,543 @@
+{
+  "record_type": "panesketch-visual-baseline",
+  "schema_version": 1,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "captured_from_tree": "4c1e146d6f6ab9089181f7cabcb7bdcd0ebdb9c44f400c98609ec85f7e7b3c96",
+  "capture_evidence": "artifacts/20261229T202826.324657Z-ui-snapshot-preflight/snapshot-manifest.json",
+  "comparison": "exact PNG SHA-256 within matching OS and architecture",
+  "snapshots": [
+    {
+      "path": "auto-reflow-active-en-light.png",
+      "bytes": 463526,
+      "sha256": "3d0bfaffd6b135dcbbd2d891c55fd612d91ed36e2dae41576462407198a76340",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "auto-reflow-active-narrow-en-light.png",
+      "bytes": 265438,
+      "sha256": "c5741474df86b9cdc9eb918d219334b438448ed30d567c5a94e7af9f9e43d3f8",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "auto-reflow-active-narrow-zh-Hans-light.png",
+      "bytes": 263630,
+      "sha256": "dd8dd115fe953167891e253ea51fcdb7815bf012b231d2c54174c8bd327e295a",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "auto-reflow-active-zh-Hans-light.png",
+      "bytes": 440340,
+      "sha256": "2b301a4901fdbd421f55983deddfe955598be7d8334e5ad52535847c7c70299e",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "auto-reflow-paused-en-light.png",
+      "bytes": 465348,
+      "sha256": "2b83f629a9a2df79fedc275e7c6e6a4d4479e284eb2b7194c8b1001248f45aec",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "auto-reflow-paused-narrow-en-light.png",
+      "bytes": 267842,
+      "sha256": "0ef5bdad4d1db6b57016283d8324ad8aa9bbab4705e3ff87cdb78b51487058b1",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "auto-reflow-paused-narrow-zh-Hans-light.png",
+      "bytes": 265694,
+      "sha256": "f9fd985f656a06b5102d89b87a37c94fae6790418aeeb92fc07ff4f32aaf53a3",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "auto-reflow-paused-zh-Hans-light.png",
+      "bytes": 441550,
+      "sha256": "6eba2156290aff5225968c53548b0d90fbb72dd85ad5fb32010a796cebc9e87e",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "auto-reflow-waiting-en-light.png",
+      "bytes": 517368,
+      "sha256": "6af7bd5907759e4d36daa41f5058c2aaf86f6c829c4630031677fea6dc770205",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "auto-reflow-waiting-narrow-en-light.png",
+      "bytes": 271278,
+      "sha256": "cda52a630ca3c6d6ae1aa5ab773bd38a948feb4c1a7b9fa06ce1ac1ceb9f265b",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "auto-reflow-waiting-narrow-zh-Hans-light.png",
+      "bytes": 271893,
+      "sha256": "631852295186db0c681f95d0531d90628a1c40667094d1b2ee279573104aa8f8",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "auto-reflow-waiting-zh-Hans-light.png",
+      "bytes": 498063,
+      "sha256": "1fe309fdce80f86fe596a3cd881afe03fef95ba441ae10ff7e0173bbae33f452",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "editor-en-dark.png",
+      "bytes": 299227,
+      "sha256": "5d5755d0a91963debf36a5d1b412e551b035a923363373a9ec2f61fb30a1484f",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-en-light.png",
+      "bytes": 303804,
+      "sha256": "eed9116958aa51ae2b645632c8da496c9b299e4fa25f41a4ac8eb4cb1b99c6c3",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-multidisplay-en-dark.png",
+      "bytes": 306635,
+      "sha256": "01d7fb48767a7a3754bb3e6cf94c2fc1db7376c0dbb47aa6fc899fa2abe29ef4",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-multidisplay-en-light.png",
+      "bytes": 303438,
+      "sha256": "5c620c28a55c4af7c7adc8ea9a7d5759e5c3ece17fe0b7b0cfbf57827534d497",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-multidisplay-narrow-en-dark.png",
+      "bytes": 275375,
+      "sha256": "7c884c9a0de5062eaaf28c6f2f5ad0dab61f796595539ba5677ed9074038af42",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-multidisplay-narrow-en-light.png",
+      "bytes": 273654,
+      "sha256": "68d80f8902f19cf2b71bb08ecba9137796d62643e12ff5d57a5382a0200c3da3",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-multidisplay-narrow-zh-Hans-dark.png",
+      "bytes": 267572,
+      "sha256": "3bf5aa9ea2334895da240688a5bc42f8b9962975b89cfdfc4c3fb4690d10946c",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-multidisplay-narrow-zh-Hans-light.png",
+      "bytes": 266737,
+      "sha256": "381d7ff4e909c3266a01f138d5b6b82ea97ed16fb065ba38f1da65f1f8c342c6",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-multidisplay-zh-Hans-dark.png",
+      "bytes": 294654,
+      "sha256": "45ff62bbcc39593fb26198df161a58b08655237aacdde6ed87e6613f5c358f63",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-multidisplay-zh-Hans-light.png",
+      "bytes": 293259,
+      "sha256": "9949687f3899e025898529772abf51dff812db4f8f436dde4b60f0ee16d446bb",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-narrow-en-dark.png",
+      "bytes": 270037,
+      "sha256": "2dc7f3317ab052aa79747dcc06bb5ac8f591a7457d6ea99b61b03e91462e3924",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-narrow-en-light.png",
+      "bytes": 273586,
+      "sha256": "8940577f2c3a719ac7474138f5154f815a76b778d30c5b5a9da484b3521ddaaa",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-narrow-zh-Hans-dark.png",
+      "bytes": 261893,
+      "sha256": "bda6373cf156194c3c9e8b00fa139389d79533349e34578dc2be9466771c3194",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-narrow-zh-Hans-light.png",
+      "bytes": 267885,
+      "sha256": "937f244ea9fd7372fa6cd43afadef088abe59ad8577344fd3b6324a0f3f88ab4",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "editor-permission-required-en.png",
+      "bytes": 324157,
+      "sha256": "f0c02e7c1550276ad304c106ccfcac37dab93e152b5f2397350d1dbedee957d0",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-permission-required-zh-Hans.png",
+      "bytes": 319765,
+      "sha256": "20e7fed88b33dbd7cdae97a0cab89b12e541dff455b5967c2c5babfa50437ef0",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-zh-Hans-dark.png",
+      "bytes": 288203,
+      "sha256": "95133940a0d0e25f865bc0f8c790f266c43e0c871a6942eb92ae73df344d7d26",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "editor-zh-Hans-light.png",
+      "bytes": 294731,
+      "sha256": "745be9a3b27dbc8a7edf8b01c5457fe0cbfa288f9f50828633fbdcb715135c11",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "plan-review-confirmed-en-light.png",
+      "bytes": 516544,
+      "sha256": "963a4bd6f011374dc20427a57d2baf4836424b848da05dd4e0dc3882e0860cc3",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "plan-review-confirmed-zh-Hans-light.png",
+      "bytes": 494792,
+      "sha256": "59429a66abc715f8fd0e76316dca57c2444bbda9bd7c4d7829def72edc1497ff",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "plan-review-en-light.png",
+      "bytes": 514768,
+      "sha256": "1840bbfe001a471849374c97196d9fc5968cf69e01a2064ecfbbe21c0fcb18ed",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "plan-review-zh-Hans-light.png",
+      "bytes": 492937,
+      "sha256": "db6ad6c7ea8fa1efbf4f6456f22356a26170e3fd9fd31046ae67dd792af8213f",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "settings-disconnected-display-en-light.png",
+      "bytes": 306226,
+      "sha256": "1b7895448cb2c13e254828cb1c3940f7cb5f26f3e1c2c988a87feedf90be707e",
+      "pixel_width": 1080,
+      "pixel_height": 1920
+    },
+    {
+      "path": "settings-disconnected-display-zh-Hans-light.png",
+      "bytes": 307057,
+      "sha256": "8a503401b5a84c1d994b52d900a5e63f0604fe7544885859a1d626b9c7613424",
+      "pixel_width": 1080,
+      "pixel_height": 1920
+    },
+    {
+      "path": "settings-en-dark.png",
+      "bytes": 175376,
+      "sha256": "74dbebd6360d302a9d5d6cc84769f845a21cb67a91377f6a57ca4ae184ae71e7",
+      "pixel_width": 1080,
+      "pixel_height": 1080
+    },
+    {
+      "path": "settings-en-light.png",
+      "bytes": 169570,
+      "sha256": "d86cb7a32bffce8da6b75d303453532ed0e664c09009e688ead5a8f792302f20",
+      "pixel_width": 1080,
+      "pixel_height": 1080
+    },
+    {
+      "path": "settings-invalid-zone-en-light.png",
+      "bytes": 316038,
+      "sha256": "4110b312f27cefb7c947df359f3f72c5ea3ec8aa22616c06bb1320e316d549df",
+      "pixel_width": 1080,
+      "pixel_height": 1920
+    },
+    {
+      "path": "settings-invalid-zone-zh-Hans-light.png",
+      "bytes": 322297,
+      "sha256": "c9d3f99665be14044e4f346eda90c5dca51168ab89a99c206162ee596c573550",
+      "pixel_width": 1080,
+      "pixel_height": 1920
+    },
+    {
+      "path": "settings-keyboard-enabled-en-light.png",
+      "bytes": 177066,
+      "sha256": "fa3f3833e96cd7166d85394b1427809721eafff17135ee83cc75bba402003a6a",
+      "pixel_width": 1080,
+      "pixel_height": 1240
+    },
+    {
+      "path": "settings-keyboard-enabled-zh-Hans-light.png",
+      "bytes": 176269,
+      "sha256": "bb9b1a96b8574ab1c4dc6d291d60c1909b6568d0fef7443551ba0f26ef00afa2",
+      "pixel_width": 1080,
+      "pixel_height": 1240
+    },
+    {
+      "path": "settings-save-error-en-light.png",
+      "bytes": 310373,
+      "sha256": "f6f9f270c0d2c10446c8ee69bf0fa3e7038e9df76897793d185a250ea8e454a9",
+      "pixel_width": 1080,
+      "pixel_height": 1920
+    },
+    {
+      "path": "settings-save-error-zh-Hans-light.png",
+      "bytes": 310560,
+      "sha256": "fdaf0ec057e01ee1b29db32e463b3b52a139c34b4ecf2b381aa228d022b05b64",
+      "pixel_width": 1080,
+      "pixel_height": 1920
+    },
+    {
+      "path": "settings-updates-configured-en-dark.png",
+      "bytes": 408114,
+      "sha256": "4353bdff5ac82548e39ef979b63c9241366853eefec6dcfd15e372b4b9e04113",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-configured-en-light.png",
+      "bytes": 395005,
+      "sha256": "1b2b4264ce77717b16635865a3b2769d0499dd11e70651a52ea08af943770deb",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-configured-zh-Hans-dark.png",
+      "bytes": 392297,
+      "sha256": "e42e39256daa24743f66991c7905d23a613be635be9bf966ed052a0a563dcb36",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-configured-zh-Hans-light.png",
+      "bytes": 382899,
+      "sha256": "ccdbf75cb7d5b7fd8e9b322dbbe947d5bd17029c3ca62869e0e114021662d213",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-unconfigured-en-dark.png",
+      "bytes": 390581,
+      "sha256": "b01d5d0f1308451ada8ab60ceb00b0d26183ec4a8fad480842e8766ce84fb065",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-unconfigured-en-light.png",
+      "bytes": 377031,
+      "sha256": "4769b8454600e5878730ef985fd2bc46bc5821c95832c1414fee2288f06326dd",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-unconfigured-zh-Hans-dark.png",
+      "bytes": 381086,
+      "sha256": "d07469ba40ab8c448f4ade27c784880e2169124366210b6ad3b5fdc025ee63ff",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-updates-unconfigured-zh-Hans-light.png",
+      "bytes": 372024,
+      "sha256": "d75b67ded940d89ca721d1c956d56c8d73e4fd590273c4c90623952117cc3735",
+      "pixel_width": 1120,
+      "pixel_height": 2640
+    },
+    {
+      "path": "settings-zh-Hans-dark.png",
+      "bytes": 168737,
+      "sha256": "f8cd6999a01a609899d16cc7afdc2aca456fd2e8fb64d2d913611d20cdbe28d2",
+      "pixel_width": 1080,
+      "pixel_height": 1080
+    },
+    {
+      "path": "settings-zh-Hans-light.png",
+      "bytes": 164490,
+      "sha256": "8e6998ae7824294fc9e032119c8e538efe3f35fd6c8c09fd70a318ba39be1ff7",
+      "pixel_width": 1080,
+      "pixel_height": 1080
+    },
+    {
+      "path": "snap-drag-custom-zone-en-dark.png",
+      "bytes": 45004,
+      "sha256": "65a15383ee9785547195c403d5ccd62952adf7cc4192c4f74b29371698c54813",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-custom-zone-en-light.png",
+      "bytes": 53621,
+      "sha256": "427f534275b32acb49bb76d9a95ac47adab21d6739d7dc9e380558bf6e6f400d",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-custom-zone-zh-Hans-dark.png",
+      "bytes": 44126,
+      "sha256": "f43d3ddc014e1a04ba64271c4bf6e4d8895476f7d15bf0b9daa58993faabb3dc",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-custom-zone-zh-Hans-light.png",
+      "bytes": 53090,
+      "sha256": "a598426c0432c8a36719a372eb282d908b2a58624da66bb451b040a94da21c6b",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-en-dark.png",
+      "bytes": 43919,
+      "sha256": "18ad8db8b7a12e7f180701fd7be3dc140e27a70c05c2a5256918f5883daaf0e2",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-en-light.png",
+      "bytes": 51634,
+      "sha256": "72d4efad66341ef28c9d82e89efa21c1ef239be8097a14eae56c6bcdd0791716",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-keyboard-enabled-en-dark.png",
+      "bytes": 43215,
+      "sha256": "ee17a1cd44f75c9c6fc33b0bb9ed061004d2d227ce6159fd4ea5c72b3cb1144f",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-keyboard-enabled-en-light.png",
+      "bytes": 50933,
+      "sha256": "a41531d4b8c75a9176e5a82a5b945d2f07603bec336aa6050ac7fbd07a01cf0a",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-keyboard-enabled-zh-Hans-dark.png",
+      "bytes": 40413,
+      "sha256": "60a3263b70116891e71bbe635c8544a4f739b64014284729eee629be12697763",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-keyboard-enabled-zh-Hans-light.png",
+      "bytes": 49060,
+      "sha256": "8715c1f414f5c0d14369ffa6b665ce46e66dbbdc32845c7e6a9cedebcaff97b0",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-zh-Hans-dark.png",
+      "bytes": 41079,
+      "sha256": "06a6e9d11699ebc46ae3af4dee86d519398801d0a4979c870e4d5675f6436b71",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-drag-preview-zh-Hans-light.png",
+      "bytes": 49444,
+      "sha256": "7f3f6dac215f645be33d61f7b6c1fa644e2b1494137de12adeed416ffb2299b2",
+      "pixel_width": 504,
+      "pixel_height": 440
+    },
+    {
+      "path": "snap-selector-en-light.png",
+      "bytes": 118526,
+      "sha256": "437a5dda9c4f3ef8e7ee127be761b6e7afe0aa8496898ed5f00daa6c15c6da40",
+      "pixel_width": 1000,
+      "pixel_height": 1120
+    },
+    {
+      "path": "snap-selector-selected-left-third-en-light.png",
+      "bytes": 125548,
+      "sha256": "ee3e56e40ed60255d4d9f81643fcdbcca57f4a25e81ee8e821328d79602ed154",
+      "pixel_width": 1000,
+      "pixel_height": 1120
+    },
+    {
+      "path": "snap-selector-selected-left-third-zh-Hans-light.png",
+      "bytes": 120183,
+      "sha256": "106d7423c164b48ff7c650a044e004b697a2ef2c3d1d14d0aba09c2fb5a20e35",
+      "pixel_width": 1000,
+      "pixel_height": 1120
+    },
+    {
+      "path": "snap-selector-zh-Hans-light.png",
+      "bytes": 112535,
+      "sha256": "885e37f787d99049b92654249d5d6ede36d546967b79091b2e0c8442132257f7",
+      "pixel_width": 1000,
+      "pixel_height": 1120
+    },
+    {
+      "path": "workspace-mode-en-light.png",
+      "bytes": 445861,
+      "sha256": "be27706436238aaca52f007d3dd3a0ac9a6df48009f68962da078c95a23ca700",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "workspace-mode-zh-Hans-light.png",
+      "bytes": 424329,
+      "sha256": "9f840a61618ced7e68dffd9faf01a37f13119976daa1f17d5161e38f1fda61d3",
+      "pixel_width": 2080,
+      "pixel_height": 2360
+    },
+    {
+      "path": "workspace-no-displays-en-light.png",
+      "bytes": 298681,
+      "sha256": "5245ff1d5557f8f48d1a05831787fe3cddd1d8cc54f1be78932d266aa703aa52",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    },
+    {
+      "path": "workspace-no-displays-narrow-en-light.png",
+      "bytes": 273082,
+      "sha256": "624d820c76698199d30903531dd1cae71d5c9fae9b64c65e69820cb8281b5208",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "workspace-no-displays-narrow-zh-Hans-light.png",
+      "bytes": 270125,
+      "sha256": "bcafb60617cc1567b20d7e12b593a14740fcd9503be6dcb997f568d1242b858e",
+      "pixel_width": 1760,
+      "pixel_height": 1360
+    },
+    {
+      "path": "workspace-no-displays-zh-Hans-light.png",
+      "bytes": 291874,
+      "sha256": "39564f1708a262089d56797f0f1feb1cc64171cee2ee565798f258b07f9f1fe5",
+      "pixel_width": 2080,
+      "pixel_height": 1400
+    }
+  ]
+}

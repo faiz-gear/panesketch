@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+swift build -c release --product PaneSketchCLI --package-path "$root" >&2
+bin=$(swift build -c release --show-bin-path --package-path "$root")
+exec "$bin/PaneSketchCLI" "$@"

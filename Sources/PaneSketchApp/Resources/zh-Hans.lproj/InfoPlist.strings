@@ -1,0 +1,1 @@
+"NSInputMonitoringUsageDescription" = "仅当你启用吸附选择器键盘操作后，PaneSketch 才会读取全局键盘事件。事件不会被拦截或记录。";
