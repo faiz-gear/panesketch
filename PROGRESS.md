@@ -33,7 +33,7 @@ Downloaded assets returned HTTP 200. The DMG, ZIP, and certificate matched the p
 
 ### User-directed scope
 
-Testing is performed on the user's current local Mac. Earlier-system compatibility and minimum-system difference checks are out of scope. The Cursor create-verification-skill and maintain-verification-skill integrations are in .cursor/skills/. The original GOAL.md and project copy docs/brief/GOAL.md must remain byte-identical.
+Testing is performed on the user's current local Mac. Earlier-system compatibility and minimum-system difference checks are out of scope. The Cursor create-verification-skill and maintain-verification-skill integrations are in .agents/skills/. The original GOAL.md and project copy docs/brief/GOAL.md must remain byte-identical.
 
 ## 2026-12-30 16:18 UTC · final local verification after scope cleanup
 

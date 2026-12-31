@@ -5,7 +5,7 @@
 - Build and test on the current local macOS host. The user removed earlier-system compatibility matrix and minimum-system delta checks from release scope.
 - The user waived implementation and wiring of V05.local Harness infrastructure. The acceptance record uses SKIPPED_BY_USER in its notes and preserves BLOCKED as the formal status. Real desktop E01-E12 remain independently required.
 - The public candidate uses a free local self-signed certificate. It is not Apple Developer ID signed and is not notarized.
-- Cursor create-verification-skill and maintain-verification-skill are integrated under .cursor/skills/.
+- Cursor create-verification-skill and maintain-verification-skill are integrated under .agents/skills/.
 
 ## Verified local candidate
 
